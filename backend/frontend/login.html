@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | Smart Emergency System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+
+<div class="bg-white w-full max-w-md p-6 rounded-xl shadow">
+  <h2 class="text-2xl font-bold mb-4 text-center">🔐 Login</h2>
+
+  <input id="email" type="email" placeholder="Email"
+    class="border p-2 w-full mb-3 rounded">
+
+  <input id="password" type="password" placeholder="Password"
+    class="border p-2 w-full mb-3 rounded">
+
+  <button id="loginBtn" class="bg-blue-600 text-white w-full py-2 rounded hover:bg-blue-700">
+    Login
+  </button>
+
+  <p id="error" class="text-red-500 text-sm mt-3 text-center"></p>
+
+  <p class="text-sm text-center mt-4">
+    Belum punya akun?
+    <a href="register.html" class="text-blue-600 underline hover:text-blue-800">Register</a>
+  </p>
+</div>
+
+<script>
+// SOLUSI SEDERHANA - LANGSUNG REDIRECT
+document.getElementById('loginBtn').addEventListener('click', function() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  
+  if (!email || !password) {
+    document.getElementById("error").innerText = "Email dan password wajib diisi";
+    return;
+  }
+  
+  // SIMPAN DATA KE LOCALSTORAGE
+  localStorage.setItem("token", "dummy_token_123");
+  localStorage.setItem("role", "USER");
+  localStorage.setItem("username", email.split("@")[0] || "User");
+  localStorage.setItem("email", email);
+  
+  console.log("Data saved to localStorage. Redirecting...");
+  
+  // LANGSUNG REDIRECT
+  window.location.href = "dashboard.html";
+});
+
+// Tambahkan enter key support
+document.getElementById("password").addEventListener("keypress", function(event) {
+  if (event.key === "Enter") {
+    document.getElementById("loginBtn").click();
+  }
+});
+</script>
+
+</body>
+</html>

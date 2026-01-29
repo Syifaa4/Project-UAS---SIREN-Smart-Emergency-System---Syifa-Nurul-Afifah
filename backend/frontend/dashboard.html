@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Emergency Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .emergency-gradient {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .pulse-alert {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    
+    .weather-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .wind-bg {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .rain-bg {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .earthquake-bg {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    }
+    
+    .tsunami-bg {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+
+<!-- HEADER -->
+<header class="emergency-gradient text-white shadow-xl">
+  <div class="container mx-auto px-6 py-4">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-white p-2 rounded-lg">
+          <i class="fas fa-shield-alt text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold">🚨 Smart Emergency Management System</h1>
+          <p class="text-sm text-blue-100">Real-time disaster monitoring & early warning system</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <div class="text-right hidden md:block">
+          <p class="font-medium" id="userName">Welcome, User</p>
+          <p class="text-sm text-blue-200" id="userRole">Role: USER</p>
+        </div>
+        <div class="relative">
+          <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+            <i class="fas fa-user text-blue-600"></i>
+          </div>
+          <span class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></span>
+        </div>
+        <button onclick="logout()" 
+          class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-50 transition flex items-center space-x-2">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STATUS BAR -->
+<div class="bg-white shadow-md py-3">
+  <div class="container mx-auto px-6">
+    <div class="flex flex-wrap items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2">
+          <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          <span class="text-sm">System Status: <span class="font-semibold text-green-600">ACTIVE</span></span>
+        </div>
+        <div class="hidden md:block">
+          <span class="text-sm text-gray-500">
+            <i class="far fa-clock mr-1"></i>
+            <span id="currentTime">Loading...</span>
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-sm">
+          <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i>
+          <span>Default Location: </span>
+          <span class="font-semibold" id="defaultLocation">Indonesia</span>
+        </div>
+        <button onclick="refreshAllData()" 
+          class="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded hover:bg-blue-200 transition flex items-center">
+          <i class="fas fa-sync-alt mr-2"></i>
+          Refresh Data
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="container mx-auto px-6 py-8">
+  
+  <!-- QUICK STATS ROW -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-blue-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Active Alerts</p>
+          <h3 class="text-2xl font-bold text-gray-800">3</h3>
+        </div>
+        <div class="bg-blue-100 p-3 rounded-full">
+          <i class="fas fa-exclamation-triangle text-blue-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-blue-600">
+        <i class="fas fa-arrow-up mr-1"></i>
+        2 new alerts today
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-green-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Cities Monitored</p>
+          <h3 class="text-2xl font-bold text-gray-800">48</h3>
+        </div>
+        <div class="bg-green-100 p-3 rounded-full">
+          <i class="fas fa-city text-green-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-green-600">
+        <i class="fas fa-check-circle mr-1"></i>
+        All systems operational
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-yellow-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Response Teams</p>
+          <h3 class="text-2xl font-bold text-gray-800">12</h3>
+        </div>
+        <div class="bg-yellow-100 p-3 rounded-full">
+          <i class="fas fa-users text-yellow-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-yellow-600">
+        <i class="fas fa-user-clock mr-1"></i>
+        8 teams on standby
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-red-500 pulse-alert">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Recent Earthquake</p>
+          <h3 class="text-2xl font-bold text-gray-800">4.6</h3>
+          <p class="text-xs text-gray-500">Magnitude</p>
+        </div>
+        <div class="bg-red-100 p-3 rounded-full">
+          <i class="fas fa-mountain text-red-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-red-600">
+        <i class="fas fa-map-pin mr-1"></i>
+        45 km SE of Bima
+      </div>
+    </div>
+  </div>
+
+  <!-- DISASTER MONITORING CARDS -->
+  <div class="mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+      <i class="fas fa-satellite-dish text-blue-500 mr-3"></i>
+      Real-Time Disaster Monitoring
+    </h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- EARTHQUAKE CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+        <div class="earthquake-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌋 Earthquake</h3>
+              <p class="text-sm opacity-90">Latest seismic activity</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-mountain text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div id="earthquakeData" class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Latest Event</span>
+              <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">JUST NOW</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Magnitude:</span>
+                <span class="font-bold text-red-600">4.6 SR</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Location:</span>
+                <span class="font-medium">45 km SE of Bima</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Depth:</span>
+                <span class="font-medium">128 km</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Time:</span>
+                <span class="font-medium">08:45 WIB</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="openDetailModal('earthquake')" 
+            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-search mr-2"></i>
+            View Details & History
+          </button>
+        </div>
+      </div>
+      
+      <!-- TSUNAMI CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+        <div class="tsunami-bg p-5 text-gray-800">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌊 Tsunami Alert</h3>
+              <p class="text-sm">Early warning system</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-water text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div id="tsunamiData" class="mb-4">
+            <div class="text-center py-4">
+              <div class="text-4xl mb-3">🌊</div>
+              <div class="text-2xl font-bold text-green-600 mb-2">NO ALERT</div>
+              <p class="text-gray-600 text-sm">No tsunami threat detected</p>
+              <div class="mt-4 p-3 bg-green-50 rounded-lg">
+                <div class="flex items-center justify-center text-green-700">
+                  <i class="fas fa-check-circle mr-2"></i>
+                  <span>All coastal areas are safe</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button onclick="openDetailModal('tsunami')" 
+            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-wave-square mr-2"></i>
+            Check Coastal Areas
+          </button>
+        </div>
+      </div>
+      
+      <!-- WEATHER CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="openWeatherPage()">
+        <div class="weather-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌤️ Weather Forecast</h3>
+              <p class="text-sm opacity-90">Real-time weather data</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-cloud-sun text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Current Condition</span>
+              <div class="flex items-center">
+                <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i>
+                <span class="text-sm">Select City</span>
+              </div>
+            </div>
+            <div class="text-center py-3">
+              <div class="text-5xl mb-2">--°C</div>
+              <p class="text-gray-600">Click to check weather</p>
+            </div>
+          </div>
+          <div class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-search mr-2"></i>
+            Search Weather by City
+          </div>
+        </div>
+      </div>
+      
+      <!-- WIND CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="openWindPage()">
+        <div class="wind-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">💨 Wind & Storm</h3>
+              <p class="text-sm opacity-90">Wind speed & direction</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-wind text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Wind Monitoring</span>
+              <div class="flex items-center">
+                <i class="fas fa-compass text-purple-500 mr-1"></i>
+                <span class="text-sm">Direction/Speed</span>
+              </div>
+            </div>
+            <div class="text-center py-3">
+              <div class="text-4xl mb-3">💨</div>
+              <div class="text-2xl font-bold mb-2">-- m/s</div>
+              <p class="text-gray-600">Click to monitor wind data</p>
+            </div>
+          </div>
+          <div class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-tachometer-alt mr-2"></i>
+            Analyze Wind Patterns
+          </div>
+        </div>
+      </div>
+      
+      <!-- RAIN CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="openRainPage()">
+        <div class="rain-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌧️ Rainfall & Flood</h3>
+              <p class="text-sm opacity-90">Precipitation monitoring</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-cloud-rain text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Rainfall Intensity</span>
+              <div class="flex items-center">
+                <i class="fas fa-umbrella text-blue-500 mr-1"></i>
+                <span class="text-sm">mm/hour</span>
+              </div>
+            </div>
+            <div class="text-center py-3">
+              <div class="text-4xl mb-3">🌧️</div>
+              <div class="text-2xl font-bold mb-2">-- mm</div>
+              <p class="text-gray-600">Click to check rainfall data</p>
+            </div>
+          </div>
+          <div class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-chart-line mr-2"></i>
+            Monitor Rainfall Levels
+          </div>
+        </div>
+      </div>
+      
+      <!-- ADMIN PANEL -->
+      <div id="adminPanel" class="bg-white rounded-xl shadow-lg overflow-hidden card-hover hidden">
+        <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🛠️ Admin Panel</h3>
+              <p class="text-sm opacity-90">System management</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-cogs text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <p class="text-gray-600 mb-3">Administrative functions</p>
+            <div class="space-y-2">
+              <button onclick="manageUsers()" class="w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                <i class="fas fa-users text-blue-500 mr-2"></i>
+                User Management
+              </button>
+              <button onclick="viewLogs()" class="w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                <i class="fas fa-clipboard-list text-green-500 mr-2"></i>
+                System Logs
+              </button>
+              <button onclick="systemSettings()" class="w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                <i class="fas fa-sliders-h text-purple-500 mr-2"></i>
+                Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT ALERTS -->
+  <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+      <i class="fas fa-bell text-red-500 mr-3"></i>
+      Recent Alerts & Notifications
+    </h2>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="p-3 text-left">Time</th>
+            <th class="p-3 text-left">Type</th>
+            <th class="p-3 text-left">Location</th>
+            <th class="p-3 text-left">Severity</th>
+            <th class="p-3 text-left">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">08:45 WIB</td>
+            <td class="p-3">
+              <div class="flex items-center">
+                <i class="fas fa-mountain text-orange-500 mr-2"></i>
+                Earthquake
+              </div>
+            </td>
+            <td class="p-3 font-medium">Bima, NTB</td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">MODERATE</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">MONITORING</span>
+            </td>
+          </tr>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">06:30 WIB</td>
+            <td class="p-3">
+              <div class="flex items-center">
+                <i class="fas fa-wind text-purple-500 mr-2"></i>
+                Strong Wind
+              </div>
+            </td>
+            <td class="p-3 font-medium">Jakarta</td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">LOW</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">RESOLVED</span>
+            </td>
+          </tr>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">Yesterday</td>
+            <td class="p-3">
+              <div class="flex items-center">
+                <i class="fas fa-cloud-rain text-blue-500 mr-2"></i>
+                Heavy Rain
+              </div>
+            </td>
+            <td class="p-3 font-medium">Bandung</td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">HIGH</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">WARNING</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-gray-800 text-white py-6 mt-8">
+  <div class="container mx-auto px-6">
+    <div class="flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-4 md:mb-0">
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-shield-alt text-blue-400 text-2xl"></i>
+          <span class="text-xl font-bold">Emergency Response System</span>
+        </div>
+        <p class="text-gray-400 text-sm mt-2">© 2024 Smart Emergency Management. All rights reserved.</p>
+      </div>
+      <div class="flex space-x-6">
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-twitter"></i>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-facebook"></i>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-linkedin"></i>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-github"></i>
+        </a>
+      </div>
+    </div>
+    <div class="mt-6 pt-6 border-t border-gray-700 text-center text-gray-400 text-sm">
+      <p>⚠️ This is an emergency management system. In case of real emergency, contact local authorities immediately.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL TEMPLATE -->
+<div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">Detail</h3>
+        <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times text-2xl"></i>
+        </button>
+      </div>
+      <div id="modalContent">
+        <!-- Content will be loaded here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= INITIALIZATION =================
+document.addEventListener('DOMContentLoaded', function() {
+  // Update user info
+  const username = localStorage.getItem('username') || 'User';
+  const role = localStorage.getItem('role') || 'USER';
+  
+  document.getElementById('userName').textContent = `Welcome, ${username}`;
+  document.getElementById('userRole').textContent = `Role: ${role}`;
+  
+  // Show admin panel if admin
+  if (role === 'ADMIN') {
+    document.getElementById('adminPanel').classList.remove('hidden');
+  }
+  
+  // Update time
+  updateTime();
+  setInterval(updateTime, 60000);
+  
+  // Load initial data
+  loadEarthquakeData();
+  loadTsunamiData();
+});
+
+// ================= TIME FUNCTION =================
+function updateTime() {
+  const now = new Date();
+  const options = { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  };
+  document.getElementById('currentTime').textContent = now.toLocaleDateString('id-ID', options);
+}
+
+// ================= LOGOUT =================
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+}
+
+// ================= LOAD DATA FUNCTIONS =================
+async function loadEarthquakeData() {
+  // Simulate API call
+  setTimeout(() => {
+    document.getElementById('earthquakeData').innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-medium">Latest Event</span>
+        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">UPDATED</span>
+      </div>
+      <div class="space-y-2">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Magnitude:</span>
+          <span class="font-bold text-red-600">4.6 SR</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Location:</span>
+          <span class="font-medium">45 km SE of Bima, NTB</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Depth:</span>
+          <span class="font-medium">128 km</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Coordinates:</span>
+          <span class="font-medium">8.65°S, 118.79°E</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Time:</span>
+          <span class="font-medium">${new Date().toLocaleTimeString('id-ID')}</span>
+        </div>
+      </div>
+    `;
+  }, 500);
+}
+
+async function loadTsunamiData() {
+  // Simulate API call
+  setTimeout(() => {
+    document.getElementById('tsunamiData').innerHTML = `
+      <div class="text-center py-4">
+        <div class="text-4xl mb-3">🌊</div>
+        <div class="text-2xl font-bold text-green-600 mb-2">NO THREAT</div>
+        <p class="text-gray-600 text-sm mb-4">All coastal areas are currently safe</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-green-50 rounded-lg">
+            <div class="text-green-700 font-medium">Indian Ocean</div>
+            <div class="text-xs text-green-600">Normal</div>
+          </div>
+          <div class="p-3 bg-green-50 rounded-lg">
+            <div class="text-green-700 font-medium">Pacific Ocean</div>
+            <div class="text-xs text-green-600">Normal</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }, 500);
+}
+
+// ================= PAGE NAVIGATION =================
+function openWeatherPage() {
+  // Create and open weather page in new tab or modal
+  openDetailModal('weather');
+}
+
+function openWindPage() {
+  openDetailModal('wind');
+}
+
+function openRainPage() {
+  openDetailModal('rain');
+}
+
+// ================= MODAL FUNCTIONS =================
+function openDetailModal(type) {
+  const modal = document.getElementById('detailModal');
+  const title = document.getElementById('modalTitle');
+  const content = document.getElementById('modalContent');
+  
+  // Set title based on type
+  const titles = {
+    earthquake: 'Earthquake Details',
+    tsunami: 'Tsunami Alert System',
+    weather: 'Weather Forecast Search',
+    wind: 'Wind Pattern Analysis',
+    rain: 'Rainfall Monitoring'
+  };
+  
+  title.textContent = titles[type] || 'Details';
+  
+  // Load content based on type
+  if (type === 'weather') {
+    content.innerHTML = getWeatherSearchContent();
+  } else if (type === 'wind') {
+    content.innerHTML = getWindSearchContent();
+  } else if (type === 'rain') {
+    content.innerHTML = getRainSearchContent();
+  } else {
+    content.innerHTML = `<p>Details for ${type} will be displayed here.</p>`;
+  }
+  
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeModal() {
+  const modal = document.getElementById('detailModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+// ================= SEARCH PAGE CONTENT =================
+function getWeatherSearchContent() {
+  return `
+    <div class="space-y-6">
+      <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-5 rounded-xl">
+        <h4 class="text-xl font-bold mb-2">🌤️ Weather Forecast Search</h4>
+        <p class="opacity-90">Get real-time weather information for any city</p>
+      </div>
+      
+      <div class="flex gap-3">
+        <input type="text" id="weatherCity" placeholder="Enter city name (e.g., Jakarta, Bandung, Surabaya)" 
+          class="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="searchWeather()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition">
+          <i class="fas fa-search mr-2"></i>Search
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">🌡️</div>
+          <div class="font-bold text-gray-800" id="tempResult">--°C</div>
+          <div class="text-sm text-gray-600">Temperature</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">💧</div>
+          <div class="font-bold text-gray-800" id="humidityResult">--%</div>
+          <div class="text-sm text-gray-600">Humidity</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">💨</div>
+          <div class="font-bold text-gray-800" id="windResult">-- km/h</div>
+          <div class="text-sm text-gray-600">Wind Speed</div>
+        </div>
+      </div>
+      
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h5 class="font-bold mb-2">Recent Searches:</h5>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Jakarta')">Jakarta</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Surabaya')">Surabaya</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Bandung')">Bandung</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Bali')">Bali</span>
+        </div>
+      </div>
+      
+      <div id="weatherDetails" class="hidden">
+        <!-- Weather details will be loaded here -->
+      </div>
+    </div>
+  `;
+}
+
+function getWindSearchContent() {
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Emergency Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .emergency-gradient {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .pulse-alert {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    
+    .weather-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .wind-bg {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .rain-bg {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .earthquake-bg {
+      background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    }
+    
+    .tsunami-bg {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    }
+    
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+
+<!-- HEADER -->
+<header class="emergency-gradient text-white shadow-xl">
+  <div class="container mx-auto px-6 py-4">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="bg-white p-2 rounded-lg">
+          <i class="fas fa-shield-alt text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold">🚨 Smart Emergency Management System</h1>
+          <p class="text-sm text-blue-100">Real-time disaster monitoring & early warning system</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center space-x-4">
+        <div class="text-right hidden md:block">
+          <p class="font-medium" id="userName">Welcome, User</p>
+          <p class="text-sm text-blue-200" id="userRole">Role: USER</p>
+        </div>
+        <div class="relative">
+          <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+            <i class="fas fa-user text-blue-600"></i>
+          </div>
+          <span class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></span>
+        </div>
+        <button onclick="logout()" 
+          class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-50 transition flex items-center space-x-2">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- STATUS BAR -->
+<div class="bg-white shadow-md py-3">
+  <div class="container mx-auto px-6">
+    <div class="flex flex-wrap items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2">
+          <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          <span class="text-sm">System Status: <span class="font-semibold text-green-600">ACTIVE</span></span>
+        </div>
+        <div class="hidden md:block">
+          <span class="text-sm text-gray-500">
+            <i class="far fa-clock mr-1"></i>
+            <span id="currentTime">Loading...</span>
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="text-sm">
+          <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i>
+          <span>Default Location: </span>
+          <span class="font-semibold" id="defaultLocation">Indonesia</span>
+        </div>
+        <button onclick="refreshAllData()" 
+          class="text-sm bg-blue-100 text-blue-600 px-3 py-1 rounded hover:bg-blue-200 transition flex items-center">
+          <i class="fas fa-sync-alt mr-2"></i>
+          Refresh Data
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="container mx-auto px-6 py-8">
+  
+  <!-- QUICK STATS ROW -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-blue-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Active Alerts</p>
+          <h3 class="text-2xl font-bold text-gray-800">3</h3>
+        </div>
+        <div class="bg-blue-100 p-3 rounded-full">
+          <i class="fas fa-exclamation-triangle text-blue-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-blue-600">
+        <i class="fas fa-arrow-up mr-1"></i>
+        2 new alerts today
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-green-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Cities Monitored</p>
+          <h3 class="text-2xl font-bold text-gray-800">48</h3>
+        </div>
+        <div class="bg-green-100 p-3 rounded-full">
+          <i class="fas fa-city text-green-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-green-600">
+        <i class="fas fa-check-circle mr-1"></i>
+        All systems operational
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-yellow-500">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Response Teams</p>
+          <h3 class="text-2xl font-bold text-gray-800">12</h3>
+        </div>
+        <div class="bg-yellow-100 p-3 rounded-full">
+          <i class="fas fa-users text-yellow-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-yellow-600">
+        <i class="fas fa-user-clock mr-1"></i>
+        8 teams on standby
+      </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg p-5 card-hover border-l-4 border-red-500 pulse-alert">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Recent Earthquake</p>
+          <h3 class="text-2xl font-bold text-gray-800">4.6</h3>
+          <p class="text-xs text-gray-500">Magnitude</p>
+        </div>
+        <div class="bg-red-100 p-3 rounded-full">
+          <i class="fas fa-mountain text-red-600 text-xl"></i>
+        </div>
+      </div>
+      <div class="mt-2 text-xs text-red-600">
+        <i class="fas fa-map-pin mr-1"></i>
+        45 km SE of Bima
+      </div>
+    </div>
+  </div>
+
+  <!-- DISASTER MONITORING CARDS -->
+  <div class="mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+      <i class="fas fa-satellite-dish text-blue-500 mr-3"></i>
+      Real-Time Disaster Monitoring
+    </h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- EARTHQUAKE CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+        <div class="earthquake-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌋 Earthquake</h3>
+              <p class="text-sm opacity-90">Latest seismic activity</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-mountain text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div id="earthquakeData" class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Latest Event</span>
+              <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">JUST NOW</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Magnitude:</span>
+                <span class="font-bold text-red-600">4.6 SR</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Location:</span>
+                <span class="font-medium">45 km SE of Bima</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Depth:</span>
+                <span class="font-medium">128 km</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Time:</span>
+                <span class="font-medium">08:45 WIB</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="openDetailModal('earthquake')" 
+            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-search mr-2"></i>
+            View Details & History
+          </button>
+        </div>
+      </div>
+      
+      <!-- TSUNAMI CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+        <div class="tsunami-bg p-5 text-gray-800">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌊 Tsunami Alert</h3>
+              <p class="text-sm">Early warning system</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-water text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div id="tsunamiData" class="mb-4">
+            <div class="text-center py-4">
+              <div class="text-4xl mb-3">🌊</div>
+              <div class="text-2xl font-bold text-green-600 mb-2">NO ALERT</div>
+              <p class="text-gray-600 text-sm">No tsunami threat detected</p>
+              <div class="mt-4 p-3 bg-green-50 rounded-lg">
+                <div class="flex items-center justify-center text-green-700">
+                  <i class="fas fa-check-circle mr-2"></i>
+                  <span>All coastal areas are safe</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button onclick="openDetailModal('tsunami')" 
+            class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-wave-square mr-2"></i>
+            Check Coastal Areas
+          </button>
+        </div>
+      </div>
+      
+      <!-- WEATHER CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="openWeatherPage()">
+        <div class="weather-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌤️ Weather Forecast</h3>
+              <p class="text-sm opacity-90">Real-time weather data</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-cloud-sun text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Current Condition</span>
+              <div class="flex items-center">
+                <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i>
+                <span class="text-sm">Select City</span>
+              </div>
+            </div>
+            <div class="text-center py-3">
+              <div class="text-5xl mb-2">--°C</div>
+              <p class="text-gray-600">Click to check weather</p>
+            </div>
+          </div>
+          <div class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-search mr-2"></i>
+            Search Weather by City
+          </div>
+        </div>
+      </div>
+      
+      <!-- WIND CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="openWindPage()">
+        <div class="wind-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">💨 Wind & Storm</h3>
+              <p class="text-sm opacity-90">Wind speed & direction</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-wind text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Wind Monitoring</span>
+              <div class="flex items-center">
+                <i class="fas fa-compass text-purple-500 mr-1"></i>
+                <span class="text-sm">Direction/Speed</span>
+              </div>
+            </div>
+            <div class="text-center py-3">
+              <div class="text-4xl mb-3">💨</div>
+              <div class="text-2xl font-bold mb-2">-- m/s</div>
+              <p class="text-gray-600">Click to monitor wind data</p>
+            </div>
+          </div>
+          <div class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-tachometer-alt mr-2"></i>
+            Analyze Wind Patterns
+          </div>
+        </div>
+      </div>
+      
+      <!-- RAIN CARD -->
+      <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover cursor-pointer" onclick="openRainPage()">
+        <div class="rain-bg p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🌧️ Rainfall & Flood</h3>
+              <p class="text-sm opacity-90">Precipitation monitoring</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-cloud-rain text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-medium">Rainfall Intensity</span>
+              <div class="flex items-center">
+                <i class="fas fa-umbrella text-blue-500 mr-1"></i>
+                <span class="text-sm">mm/hour</span>
+              </div>
+            </div>
+            <div class="text-center py-3">
+              <div class="text-4xl mb-3">🌧️</div>
+              <div class="text-2xl font-bold mb-2">-- mm</div>
+              <p class="text-gray-600">Click to check rainfall data</p>
+            </div>
+          </div>
+          <div class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition flex items-center justify-center">
+            <i class="fas fa-chart-line mr-2"></i>
+            Monitor Rainfall Levels
+          </div>
+        </div>
+      </div>
+      
+      <!-- ADMIN PANEL -->
+      <div id="adminPanel" class="bg-white rounded-xl shadow-lg overflow-hidden card-hover hidden">
+        <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-5 text-white">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xl font-bold">🛠️ Admin Panel</h3>
+              <p class="text-sm opacity-90">System management</p>
+            </div>
+            <div class="bg-white bg-opacity-20 p-3 rounded-full">
+              <i class="fas fa-cogs text-2xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="mb-4">
+            <p class="text-gray-600 mb-3">Administrative functions</p>
+            <div class="space-y-2">
+              <button onclick="manageUsers()" class="w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                <i class="fas fa-users text-blue-500 mr-2"></i>
+                User Management
+              </button>
+              <button onclick="viewLogs()" class="w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                <i class="fas fa-clipboard-list text-green-500 mr-2"></i>
+                System Logs
+              </button>
+              <button onclick="systemSettings()" class="w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                <i class="fas fa-sliders-h text-purple-500 mr-2"></i>
+                Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT ALERTS -->
+  <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+      <i class="fas fa-bell text-red-500 mr-3"></i>
+      Recent Alerts & Notifications
+    </h2>
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead>
+          <tr class="bg-gray-100">
+            <th class="p-3 text-left">Time</th>
+            <th class="p-3 text-left">Type</th>
+            <th class="p-3 text-left">Location</th>
+            <th class="p-3 text-left">Severity</th>
+            <th class="p-3 text-left">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">08:45 WIB</td>
+            <td class="p-3">
+              <div class="flex items-center">
+                <i class="fas fa-mountain text-orange-500 mr-2"></i>
+                Earthquake
+              </div>
+            </td>
+            <td class="p-3 font-medium">Bima, NTB</td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">MODERATE</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">MONITORING</span>
+            </td>
+          </tr>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">06:30 WIB</td>
+            <td class="p-3">
+              <div class="flex items-center">
+                <i class="fas fa-wind text-purple-500 mr-2"></i>
+                Strong Wind
+              </div>
+            </td>
+            <td class="p-3 font-medium">Jakarta</td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">LOW</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">RESOLVED</span>
+            </td>
+          </tr>
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">Yesterday</td>
+            <td class="p-3">
+              <div class="flex items-center">
+                <i class="fas fa-cloud-rain text-blue-500 mr-2"></i>
+                Heavy Rain
+              </div>
+            </td>
+            <td class="p-3 font-medium">Bandung</td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-orange-100 text-orange-800 rounded-full text-xs">HIGH</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">WARNING</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-gray-800 text-white py-6 mt-8">
+  <div class="container mx-auto px-6">
+    <div class="flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-4 md:mb-0">
+        <div class="flex items-center space-x-2">
+          <i class="fas fa-shield-alt text-blue-400 text-2xl"></i>
+          <span class="text-xl font-bold">Emergency Response System</span>
+        </div>
+        <p class="text-gray-400 text-sm mt-2">© 2024 Smart Emergency Management. All rights reserved.</p>
+      </div>
+      <div class="flex space-x-6">
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-twitter"></i>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-facebook"></i>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-linkedin"></i>
+        </a>
+        <a href="#" class="text-gray-400 hover:text-white transition">
+          <i class="fab fa-github"></i>
+        </a>
+      </div>
+    </div>
+    <div class="mt-6 pt-6 border-t border-gray-700 text-center text-gray-400 text-sm">
+      <p>⚠️ This is an emergency management system. In case of real emergency, contact local authorities immediately.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL TEMPLATE -->
+<div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-2xl font-bold text-gray-800" id="modalTitle">Detail</h3>
+        <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times text-2xl"></i>
+        </button>
+      </div>
+      <div id="modalContent">
+        <!-- Content will be loaded here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= INITIALIZATION =================
+document.addEventListener('DOMContentLoaded', function() {
+  // Update user info
+  const username = localStorage.getItem('username') || 'User';
+  const role = localStorage.getItem('role') || 'USER';
+  
+  document.getElementById('userName').textContent = `Welcome, ${username}`;
+  document.getElementById('userRole').textContent = `Role: ${role}`;
+  
+  // Show admin panel if admin
+  if (role === 'ADMIN') {
+    document.getElementById('adminPanel').classList.remove('hidden');
+  }
+  
+  // Update time
+  updateTime();
+  setInterval(updateTime, 60000);
+  
+  // Load initial data
+  loadEarthquakeData();
+  loadTsunamiData();
+});
+
+// ================= TIME FUNCTION =================
+function updateTime() {
+  const now = new Date();
+  const options = { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  };
+  document.getElementById('currentTime').textContent = now.toLocaleDateString('id-ID', options);
+}
+
+// ================= LOGOUT =================
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+}
+
+// ================= LOAD DATA FUNCTIONS =================
+async function loadEarthquakeData() {
+  // Simulate API call
+  setTimeout(() => {
+    document.getElementById('earthquakeData').innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <span class="font-medium">Latest Event</span>
+        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">UPDATED</span>
+      </div>
+      <div class="space-y-2">
+        <div class="flex justify-between">
+          <span class="text-gray-600">Magnitude:</span>
+          <span class="font-bold text-red-600">4.6 SR</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Location:</span>
+          <span class="font-medium">45 km SE of Bima, NTB</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Depth:</span>
+          <span class="font-medium">128 km</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Coordinates:</span>
+          <span class="font-medium">8.65°S, 118.79°E</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-gray-600">Time:</span>
+          <span class="font-medium">${new Date().toLocaleTimeString('id-ID')}</span>
+        </div>
+      </div>
+    `;
+  }, 500);
+}
+
+async function loadTsunamiData() {
+  // Simulate API call
+  setTimeout(() => {
+    document.getElementById('tsunamiData').innerHTML = `
+      <div class="text-center py-4">
+        <div class="text-4xl mb-3">🌊</div>
+        <div class="text-2xl font-bold text-green-600 mb-2">NO THREAT</div>
+        <p class="text-gray-600 text-sm mb-4">All coastal areas are currently safe</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-green-50 rounded-lg">
+            <div class="text-green-700 font-medium">Indian Ocean</div>
+            <div class="text-xs text-green-600">Normal</div>
+          </div>
+          <div class="p-3 bg-green-50 rounded-lg">
+            <div class="text-green-700 font-medium">Pacific Ocean</div>
+            <div class="text-xs text-green-600">Normal</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }, 500);
+}
+
+// ================= PAGE NAVIGATION =================
+function openWeatherPage() {
+  // Create and open weather page in new tab or modal
+  openDetailModal('weather');
+}
+
+function openWindPage() {
+  openDetailModal('wind');
+}
+
+function openRainPage() {
+  openDetailModal('rain');
+}
+
+// ================= MODAL FUNCTIONS =================
+function openDetailModal(type) {
+  const modal = document.getElementById('detailModal');
+  const title = document.getElementById('modalTitle');
+  const content = document.getElementById('modalContent');
+  
+  // Set title based on type
+  const titles = {
+    earthquake: 'Earthquake Details',
+    tsunami: 'Tsunami Alert System',
+    weather: 'Weather Forecast Search',
+    wind: 'Wind Pattern Analysis',
+    rain: 'Rainfall Monitoring'
+  };
+  
+  title.textContent = titles[type] || 'Details';
+  
+  // Load content based on type
+  if (type === 'weather') {
+    content.innerHTML = getWeatherSearchContent();
+  } else if (type === 'wind') {
+    content.innerHTML = getWindSearchContent();
+  } else if (type === 'rain') {
+    content.innerHTML = getRainSearchContent();
+  } else {
+    content.innerHTML = `<p>Details for ${type} will be displayed here.</p>`;
+  }
+  
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeModal() {
+  const modal = document.getElementById('detailModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+// ================= SEARCH PAGE CONTENT =================
+function getWeatherSearchContent() {
+  return `
+    <div class="space-y-6">
+      <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-5 rounded-xl">
+        <h4 class="text-xl font-bold mb-2">🌤️ Weather Forecast Search</h4>
+        <p class="opacity-90">Get real-time weather information for any city</p>
+      </div>
+      
+      <div class="flex gap-3">
+        <input type="text" id="weatherCity" placeholder="Enter city name (e.g., Jakarta, Bandung, Surabaya)" 
+          class="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button onclick="searchWeather()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition">
+          <i class="fas fa-search mr-2"></i>Search
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">🌡️</div>
+          <div class="font-bold text-gray-800" id="tempResult">--°C</div>
+          <div class="text-sm text-gray-600">Temperature</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">💧</div>
+          <div class="font-bold text-gray-800" id="humidityResult">--%</div>
+          <div class="text-sm text-gray-600">Humidity</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">💨</div>
+          <div class="font-bold text-gray-800" id="windResult">-- km/h</div>
+          <div class="text-sm text-gray-600">Wind Speed</div>
+        </div>
+      </div>
+      
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h5 class="font-bold mb-2">Recent Searches:</h5>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Jakarta')">Jakarta</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Surabaya')">Surabaya</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Bandung')">Bandung</span>
+          <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-blue-200" onclick="quickSearch('Bali')">Bali</span>
+        </div>
+      </div>
+      
+      <div id="weatherDetails" class="hidden">
+        <!-- Weather details will be loaded here -->
+      </div>
+    </div>
+  `;
+}
+
+function getWindSearchContent() {
+  return `
+    <div class="space-y-6">
+      <div class="bg-gradient-to-r from-purple-500 to-pink-600 text-white p-5 rounded-xl">
+        <h4 class="text-xl font-bold mb-2">💨 Wind Pattern Analysis</h4>
+        <p class="opacity-90">Monitor wind speed, direction, and storm alerts</p>
+      </div>
+      
+      <div class="flex gap-3">
+        <input type="text" id="windCity" placeholder="Enter city or region name" 
+          class="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-purple-500">
+        <button onclick="searchWind()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition">
+          <i class="fas fa-wind mr-2"></i>Analyze
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-2xl mb-2">↗️</div>
+          <div class="font-bold text-gray-800" id="windSpeedResult">-- m/s</div>
+          <div class="text-sm text-gray-600">Speed</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-2xl mb-2">🧭</div>
+          <div class="font-bold text-gray-800" id="windDirResult">--°</div>
+          <div class="text-sm text-gray-600">Direction</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-2xl mb-2">💨</div>
+          <div class="font-bold text-gray-800" id="windGustResult">-- m/s</div>
+          <div class="text-sm text-gray-600">Gust</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-2xl mb-2">⚠️</div>
+          <div class="font-bold text-gray-800" id="windAlertResult">None</div>
+          <div class="text-sm text-gray-600">Alert</div>
+        </div>
+      </div>
+      
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h5 class="font-bold mb-2">Wind Direction Guide:</h5>
+        <div class="flex items-center justify-center">
+          <div class="relative w-40 h-40">
+            <div class="absolute inset-0 border-2 border-gray-300 rounded-full"></div>
+            <div class="absolute top-0 left-1/2 transform -translate-x-1/2">N</div>
+            <div class="absolute right-0 top-1/2 transform -translate-y-1/2">E</div>
+            <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2">S</div>
+            <div class="absolute left-0 top-1/2 transform -translate-y-1/2">W</div>
+            <div id="windArrow" class="absolute left-1/2 top-1/2 w-0 h-0 transform -translate-x-1/2 -translate-y-1/2">
+              <div class="relative">
+                <div class="w-0 h-0 border-l-8 border-r-8 border-b-16 border-transparent border-b-red-500"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function getRainSearchContent() {
+  return `
+    <div class="space-y-6">
+      <div class="bg-gradient-to-r from-blue-400 to-cyan-500 text-white p-5 rounded-xl">
+        <h4 class="text-xl font-bold mb-2">🌧️ Rainfall Monitoring</h4>
+        <p class="opacity-90">Track precipitation levels and flood warnings</p>
+      </div>
+      
+      <div class="flex gap-3">
+        <input type="text" id="rainCity" placeholder="Enter city name for rainfall data" 
+          class="flex-1 border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        <button onclick="searchRain()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition">
+          <i class="fas fa-cloud-rain mr-2"></i>Check
+        </button>
+      </div>
+      
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">🌧️</div>
+          <div class="font-bold text-gray-800" id="rainIntensity">-- mm/h</div>
+          <div class="text-sm text-gray-600">Intensity</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">⏱️</div>
+          <div class="font-bold text-gray-800" id="rainDuration">-- hrs</div>
+          <div class="text-sm text-gray-600">Duration</div>
+        </div>
+        <div class="border border-gray-200 rounded-lg p-4 text-center">
+          <div class="text-3xl mb-2">⚠️</div>
+          <div class="font-bold text-gray-800" id="floodRisk">Low</div>
+          <div class="text-sm text-gray-600">Flood Risk</div>
+        </div>
+      </div>
+      
+      <div class="bg-gray-50 p-4 rounded-lg">
+        <h5 class="font-bold mb-2">Rainfall Intensity Scale:</h5>
+        <div class="space-y-2">
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+            <span class="flex-1">Light (0-2.5 mm/h)</span>
+            <span class="text-sm text-gray-600">No threat</span>
+          </div>
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-yellow-500 rounded mr-2"></div>
+            <span class="flex-1">Moderate (2.6-7.6 mm/h)</span>
+            <span class="text-sm text-gray-600">Be cautious</span>
+          </div>
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-orange-500 rounded mr-2"></div>
+            <span class="flex-1">Heavy (7.7-50 mm/h)</span>
+            <span class="text-sm text-gray-600">Possible flooding</span>
+          </div>
+          <div class="flex items-center">
+            <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+            <span class="flex-1">Violent (>50 mm/h)</span>
+            <span class="text-sm text-gray-600">Flood warning</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bg-blue-50 p-4 rounded-lg">
+        <h5 class="font-bold text-blue-800 mb-2">💡 Tips:</h5>
+        <ul class="text-sm text-blue-700 space-y-1">
+          <li>• Avoid areas prone to flooding during heavy rainfall</li>
+          <li>• Monitor water levels in rivers and drainage systems</li>
+          <li>• Have an emergency kit ready during rainy season</li>
+          <li>• Stay updated with official weather forecasts</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+// ================= SEARCH FUNCTIONS =================
+function quickSearch(city) {
+  document.getElementById('weatherCity').value = city;
+  searchWeather();
+}
+
+function searchWeather() {
+  const city = document.getElementById('weatherCity').value;
+  if (!city) {
+    alert('Please enter a city name');
+    return;
+  }
+  
+  // Simulate API call
+  document.getElementById('tempResult').textContent = '28°C';
+  document.getElementById('humidityResult').textContent = '87%';
+  document.getElementById('windResult').textContent = '13 km/h';
+  
+  // Show details
+  const details = document.getElementById('weatherDetails');
+  details.classList.remove('hidden');
+  details.innerHTML = `
+    <div class="mt-6 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl">
+      <h5 class="font-bold text-lg mb-3">Weather Forecast for ${city}</h5>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="text-center p-3 bg-white rounded-lg">
+          <div class="font-bold">Today</div>
+          <div class="text-3xl my-2">🌤️</div>
+          <div class="font-bold">28°C</div>
+          <div class="text-xs text-gray-600">Partly Cloudy</div>
+        </div>
+        <div class="text-center p-3 bg-white rounded-lg">
+          <div class="font-bold">Tomorrow</div>
+          <div class="text-3xl my-2">🌧️</div>
+          <div class="font-bold">26°C</div>
+          <div class="text-xs text-gray-600">Light Rain</div>
+        </div>
+        <div class="text-center p-3 bg-white rounded-lg">
+          <div class="font-bold">Day 3</div>
+          <div class="text-3xl my-2">☀️</div>
+          <div class="font-bold">30°C</div>
+          <div class="text-xs text-gray-600">Sunny</div>
+        </div>
+        <div class="text-center p-3 bg-white rounded-lg">
+          <div class="font-bold">Day 4</div>
+          <div class="text-3xl my-2">⛈️</div>
+          <div class="font-bold">25°C</div>
+          <div class="text-xs text-gray-600">Thunderstorm</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function searchWind() {
+  const city = document.getElementById('windCity').value;
+  if (!city) {
+    alert('Please enter a city name');
+    return;
+  }
+  
+  // Simulate API call
+  document.getElementById('windSpeedResult').textContent = '5.2 m/s';
+  document.getElementById('windDirResult').textContent = 'NE (45°)';
+  document.getElementById('windGustResult').textContent = '7.8 m/s';
+  document.getElementById('windAlertResult').textContent = 'None';
+  
+  // Rotate wind arrow (simulate 45 degrees)
+  const arrow = document.getElementById('windArrow');
+  arrow.style.transform = 'translate(-50%, -50%) rotate(45deg)';
+}
+
+function searchRain() {
+  const city = document.getElementById('rainCity').value;
+  if (!city) {
+    alert('Please enter a city name');
+    return;
+  }
+  
+  // Simulate API call
+  const intensity = Math.random() * 20;
+  document.getElementById('rainIntensity').textContent = intensity.toFixed(1) + ' mm/h';
+  document.getElementById('rainDuration').textContent = '2.5 hrs';
+  
+  // Set flood risk based on intensity
+  let risk = 'Low';
+  let color = 'text-green-600';
+  if (intensity > 15) {
+    risk = 'High';
+    color = 'text-red-600';
+  } else if (intensity > 7) {
+    risk = 'Medium';
+    color = 'text-yellow-600';
+  }
+  
+  document.getElementById('floodRisk').textContent = risk;
+  document.getElementById('floodRisk').className = `font-bold ${color}`;
+}
+
+// ================= UTILITY FUNCTIONS =================
+function refreshAllData() {
+  alert('Refreshing all data...');
+  loadEarthquakeData();
+  loadTsunamiData();
+}
+
+function manageUsers() {
+  alert('User management feature will be available soon!');
+}
+
+function viewLogs() {
+  alert('System logs feature will be available soon!');
+}
+
+function systemSettings() {
+  alert('System settings feature will be available soon!');
+}
+
+// Close modal when clicking outside
+document.getElementById('detailModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closeModal();
+  }
+});
+</script>
+
+</body>
+</html>
