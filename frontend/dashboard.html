@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Emergency System</title>
+    <!-- TAILWIND CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FAVICON -->
+    <link rel="icon" type="image/x-icon" href="https://cdn-icons-png.flaticon.com/512/3073/3073486.png">
+    <style>
+        /* Custom animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .earthquake-alert {
+            animation: pulse 2s infinite;
+        }
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .blink-warning {
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    
+    <!-- ========== NAVBAR ========== -->
+    <nav class="bg-blue-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-shield-alt text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">Smart Emergency System</h1>
+                        <p class="text-xs opacity-80">Real-time Disaster Monitoring</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation & User Menu -->
+                <div class="flex items-center space-x-4">
+                    <!-- Time Display -->
+                    <div class="hidden md:block text-sm bg-blue-800 px-3 py-1 rounded">
+                        <i class="fas fa-clock mr-1"></i>
+                        <span id="current-time">Loading...</span>
+                    </div>
+                    
+                    <!-- Refresh Button -->
+                    <button id="refresh-all" class="bg-blue-600 hover:bg-blue-800 px-4 py-2 rounded-lg flex items-center transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i> Refresh Data
+                    </button>
+                    
+                    <!-- User Dropdown -->
+                    <div class="relative">
+                        <button id="user-menu-btn" class="flex items-center space-x-2 hover:bg-blue-800 p-2 rounded-lg transition-colors">
+                            <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span id="username" class="hidden md:inline">Admin</span>
+                            <i class="fas fa-chevron-down text-sm"></i>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div id="user-menu" class="hidden absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-lg shadow-xl py-2 z-50 border border-gray-200">
+                            <div class="px-4 py-3 border-b">
+                                <p class="font-medium" id="user-email">admin@system.com</p>
+                                <p class="text-sm text-gray-500">Administrator</p>
+                            </div>
+                            <!-- Di dalam dropdown menu -->
+                            <a href="profile.html" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-user-circle mr-2 text-blue-500"></i> My Profile
+                            </a>
+                            <a href="report.html" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-flag mr-2 text-green-500"></i> Emergency Reports
+                            </a>
+                            <a href="response.html" class="block px-4 py-2 hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-ambulance mr-2 text-red-500"></i> Kontak Darurat
+                            </a>
+                            <div class="border-t my-2"></div>
+                            <button id="logout-btn" class="block w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation -->
+        <div class="md:hidden bg-blue-800 py-2">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-around text-sm">
+                    <a href="/dashboard" class="flex flex-col items-center text-blue-200">
+                        <i class="fas fa-home text-lg"></i>
+                        <span class="mt-1">Home</span>
+                    </a>
+                    <a href="report.html" class="flex flex-col items-center text-blue-200">
+                        <i class="fas fa-flag text-lg"></i>
+                        <span class="mt-1">Reports</span>
+                    </a>
+                    <a href="response.html" class="flex flex-col items-center text-blue-200">
+                        <i class="fas fa-ambulance text-lg"></i>
+                        <span class="mt-1">Response</span>
+                    </a>
+                    <button id="mobile-search-btn" class="flex flex-col items-center text-blue-200">
+                        <i class="fas fa-search text-lg"></i>
+                        <span class="mt-1">Search</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== ALERT NOTIFICATION ========== -->
+    <div id="alert-notification" class="hidden">
+        <div class="container mx-auto px-4 py-3">
+            <div class="rounded-lg shadow-lg">
+                <div class="flex justify-between items-center p-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle mr-3 text-xl" id="alert-icon"></i>
+                        <div>
+                            <p class="font-medium" id="alert-title"></p>
+                            <p class="text-sm opacity-90" id="alert-text"></p>
+                        </div>
+                    </div>
+                    <button id="close-alert" class="text-xl hover:opacity-70">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="container mx-auto px-4 py-6">
+        
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-800">Dashboard Monitoring Real-Time</h2>
+            <p class="text-gray-600 mt-2">Data langsung dari BMKG & OpenWeather API</p>
+            <div class="flex flex-wrap items-center gap-2 mt-3 text-sm text-gray-500">
+                <span><i class="fas fa-sync-alt mr-1"></i> Auto-refresh: setiap 1 menit</span>
+                <span class="hidden md:inline">•</span>
+                <span id="last-fetch-time">Terakhir update: Loading...</span>
+                <span class="hidden md:inline">•</span>
+                <span id="data-source-indicator" class="text-green-600 font-medium">Data Real-Time</span>
+            </div>
+        </div>
+
+        <!-- ========== GRID LAYOUT ========== -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- ========== CARD 1: GEMPA TERKINI ========== -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-earth-asia text-red-500 mr-2"></i> Gempa Terkini BMKG
+                    </h3>
+                    <span class="text-xs text-gray-500" id="update-gempa">Loading...</span>
+                </div>
+                
+                <div class="space-y-4">
+                    <!-- Magnitude -->
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Magnitude</span>
+                        <div class="flex items-baseline">
+                            <span id="gempa-magnitude" class="text-4xl font-bold text-red-600">-.-</span>
+                            <span class="text-gray-500 ml-1">SR</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Location -->
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1 flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2"></i> Lokasi
+                        </p>
+                        <p id="gempa-lokasi" class="font-medium text-gray-800">Mengambil data gempa dari BMKG...</p>
+                    </div>
+                    
+                    <!-- Details Grid -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <p class="text-gray-500 text-xs mb-1">Waktu</p>
+                            <p id="gempa-waktu" class="font-medium">-</p>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <p class="text-gray-500 text-xs mb-1">Kedalaman</p>
+                            <p id="gempa-kedalaman" class="font-medium">-</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Potensi Tsunami -->
+                    <div id="tsunami-alert" class="hidden bg-red-50 p-4 rounded-lg border border-red-200">
+                        <div class="flex items-center">
+                            <i class="fas fa-wave-square text-red-500 mr-2 text-xl"></i>
+                            <div>
+                                <p class="text-red-700 font-bold">PERINGATAN TSUNAMI!</p>
+                                <p id="tsunami-message" class="text-sm text-red-600"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="normal-potensi" class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <p class="text-gray-500 text-sm mb-1">Potensi & Dirasakan</p>
+                        <p id="gempa-potensi" class="font-medium">Loading...</p>
+                        <p id="gempa-dirasakan" class="text-sm text-gray-600 mt-1"></p>
+                    </div>
+                    
+                    <!-- Additional Info -->
+                    <div class="pt-3 border-t text-xs text-gray-500 flex justify-between">
+                        <span>Sumber: <span class="font-medium" id="gempa-source">BMKG Indonesia</span></span>
+                        <button id="refresh-gempa" class="text-blue-600 hover:text-blue-800">
+                            <i class="fas fa-redo mr-1"></i> Refresh gempa
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== CARD 2: CUACA REAL-TIME ========== -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-cloud-sun text-blue-500 mr-2"></i> Cuaca Sekarang
+                    </h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-gray-500 hidden md:block">Pilih kota:</span>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="city-search" 
+                                placeholder="Cari kota..." 
+                                class="w-32 md:w-48 border rounded-lg px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                            <div id="search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Weather Display -->
+                <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+                    <div class="text-center md:text-left mb-4 md:mb-0">
+                        <div class="flex items-center justify-center md:justify-start">
+                            <img id="weather-icon" src="" alt="" class="w-16 h-16">
+                            <div class="ml-4">
+                                <div class="flex items-baseline">
+                                    <span id="temperature" class="text-5xl font-bold text-gray-800">-</span>
+                                    <span class="text-2xl text-gray-600">°C</span>
+                                </div>
+                                <p id="weather-desc" class="text-gray-600 mt-1">Mengambil data cuaca...</p>
+                                <p id="weather-city" class="text-sm text-gray-500">Jakarta, Indonesia</p>
+                                <p id="weather-source" class="text-xs text-blue-500 mt-1">OpenWeather API</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Cities -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button data-city="jakarta" class="city-btn bg-blue-100 hover:bg-blue-200 p-2 rounded-lg text-sm transition-colors">
+                            JKT
+                        </button>
+                        <button data-city="surabaya" class="city-btn bg-red-100 hover:bg-red-200 p-2 rounded-lg text-sm transition-colors">
+                            SBY
+                        </button>
+                        <button data-city="bandung" class="city-btn bg-yellow-100 hover:bg-yellow-200 p-2 rounded-lg text-sm transition-colors">
+                            BDG
+                        </button>
+                        <button data-city="bogor" class="city-btn bg-green-100 hover:bg-green-200 p-2 rounded-lg text-sm transition-colors">
+                            BGR
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Weather Metrics -->
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="text-center p-3 bg-blue-50 rounded-lg transition-transform hover:scale-105">
+                        <i class="fas fa-tint text-blue-500 text-lg mb-2"></i>
+                        <p class="text-xs text-gray-600">Kelembapan</p>
+                        <p id="humidity" class="text-lg font-bold">- %</p>
+                    </div>
+                    
+                    <div class="text-center p-3 bg-green-50 rounded-lg transition-transform hover:scale-105">
+                        <i class="fas fa-wind text-green-500 text-lg mb-2"></i>
+                        <p class="text-xs text-gray-600">Angin</p>
+                        <p id="wind-speed" class="text-lg font-bold">- km/h</p>
+                    </div>
+                    
+                    <div class="text-center p-3 bg-purple-50 rounded-lg transition-transform hover:scale-105">
+                        <i class="fas fa-temperature-high text-purple-500 text-lg mb-2"></i>
+                        <p class="text-xs text-gray-600">Terasa</p>
+                        <p id="feels-like" class="text-lg font-bold">- °C</p>
+                    </div>
+                </div>
+                
+                <!-- Additional Weather Info -->
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="flex justify-between p-2 bg-gray-50 rounded">
+                        <span class="text-gray-600">Tekanan</span>
+                        <span id="pressure" class="font-medium">- hPa</span>
+                    </div>
+                    <div class="flex justify-between p-2 bg-gray-50 rounded">
+                        <span class="text-gray-600">Visibility</span>
+                        <span id="visibility" class="font-medium">- km</span>
+                    </div>
+                </div>
+                
+                <!-- Update Info -->
+                <div class="mt-4 text-center text-xs text-gray-500" id="update-cuaca">
+                    <i class="fas fa-clock mr-1"></i> Update: Loading...
+                </div>
+            </div>
+
+            <!-- ========== CARD 3: STATUS & SISTEM ========== -->
+            <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-chart-line text-green-500 mr-2"></i> Status Sistem
+                </h3>
+                
+                <!-- API Status -->
+                <div class="space-y-3 mb-6">
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-green-500 mr-3"></div>
+                            <span>API BMKG Gempa</span>
+                        </div>
+                        <span id="status-bmkg" class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-800">
+                            <i class="fas fa-spinner fa-spin mr-1"></i> Checking...
+                        </span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-green-500 mr-3"></div>
+                            <span>API OpenWeather</span>
+                        </div>
+                        <span id="status-weather" class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-800">
+                            <i class="fas fa-spinner fa-spin mr-1"></i> Checking...
+                        </span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-blue-500 mr-3"></div>
+                            <span>Backend Server</span>
+                        </div>
+                        <span id="status-backend" class="px-3 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
+                            Online
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="mb-6">
+                    <h4 class="font-bold text-gray-700 mb-3 flex items-center">
+                        <i class="fas fa-bolt mr-2 text-yellow-500"></i> Quick Actions
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a href="report.html" class="bg-blue-100 hover:bg-blue-200 p-3 rounded-lg text-center transition-colors">
+                            <i class="fas fa-flag text-blue-600 text-lg mb-2"></i>
+                            <p class="text-sm font-medium">Buat Laporan</p>
+                        </a>
+                        <a href="response.html" class="bg-red-100 hover:bg-red-200 p-3 rounded-lg text-center transition-colors">
+                            <i class="fas fa-ambulance text-red-600 text-lg mb-2"></i>
+                            <p class="text-sm font-medium">Tim Response</p>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- System Info -->
+                <div class="pt-4 border-t">
+                    <h4 class="font-bold text-gray-700 mb-2">Informasi Sistem</h4>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Data Update</span>
+                            <span id="data-interval" class="font-medium">60 detik</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Kota Default</span>
+                            <span id="default-city" class="font-medium">Jakarta</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Versi</span>
+                            <span class="font-medium">v1.0.0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Mode Data</span>
+                            <span id="data-mode" class="font-medium text-green-600">Real-Time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- END GRID -->
+
+        <!-- ========== BOTTOM SECTION ========== -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            
+            <!-- Angin Monitoring -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-wind text-teal-500 mr-2"></i> Monitoring Angin
+                    </h3>
+                    <div class="text-xs text-gray-500">
+                        <span id="wind-city">Jakarta</span>
+                    </div>
+                </div>
+                
+                <!-- Wind Speed -->
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <p class="text-gray-500 text-sm">Kecepatan Angin</p>
+                        <div class="flex items-baseline mt-1">
+                            <span id="wind-value" class="text-4xl font-bold text-gray-800">-</span>
+                            <span class="text-gray-600 ml-2">km/h</span>
+                        </div>
+                    </div>
+                    <div id="wind-status" class="px-4 py-2 rounded-full bg-gray-100 text-gray-800 text-sm font-medium">
+                        Loading...
+                    </div>
+                </div>
+                
+                <!-- Wind Indicator -->
+                <div class="mb-4">
+                    <p class="text-gray-500 text-sm mb-2">Intensitas Angin:</p>
+                    <div class="bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div id="wind-bar" class="h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-500 mt-1">
+                        <span>Normal</span>
+                        <span id="wind-percent">0%</span>
+                        <span>Kencang</span>
+                    </div>
+                </div>
+                
+                <!-- Wind Details -->
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-gray-50 p-3 rounded-lg">
+                        <p class="text-gray-500">Arah Angin</p>
+                        <p id="wind-direction" class="font-medium">-</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-lg">
+                        <p class="text-gray-500">Rekomendasi</p>
+                        <p id="wind-recommendation" class="font-medium text-green-600">-</p>
+                    </div>
+                </div>
+                
+                <!-- Wind Alert -->
+                <div id="wind-alert" class="hidden mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-yellow-500 mr-2"></i>
+                        <div>
+                            <p class="font-bold text-yellow-700" id="wind-alert-title"></p>
+                            <p class="text-sm text-yellow-600" id="wind-alert-message"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prakiraan Cuaca -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-calendar-alt text-purple-500 mr-2"></i> Prakiraan 6 Jam Ke depan
+                    </h3>
+                    <span class="text-xs text-gray-500" id="forecast-update">Loading...</span>
+                </div>
+                
+                <!-- Forecast Container -->
+                <div id="forecast-container" class="flex space-x-4 overflow-x-auto pb-4">
+                    <!-- Forecast items will be added here by JavaScript -->
+                    <div class="flex-shrink-0 text-center p-3 bg-purple-50 rounded-lg min-w-[100px] loading-shimmer" style="height: 120px"></div>
+                    <div class="flex-shrink-0 text-center p-3 bg-purple-50 rounded-lg min-w-[100px] loading-shimmer" style="height: 120px"></div>
+                    <div class="flex-shrink-0 text-center p-3 bg-purple-50 rounded-lg min-w-[100px] loading-shimmer" style="height: 120px"></div>
+                    <div class="flex-shrink-0 text-center p-3 bg-purple-50 rounded-lg min-w-[100px] loading-shimmer" style="height: 120px"></div>
+                </div>
+                
+                <!-- Forecast Info -->
+                <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
+                    <div class="p-3 bg-blue-50 rounded-lg">
+                        <p class="text-gray-500">Prakiraan untuk</p>
+                        <p id="forecast-city" class="font-medium">Jakarta</p>
+                    </div>
+                    <div class="p-3 bg-green-50 rounded-lg">
+                        <p class="text-gray-500">Sumber Data</p>
+                        <p id="forecast-source" class="font-medium">OpenWeather API</p>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- END BOTTOM SECTION -->
+
+        <!-- ========== SYSTEM INFO CARD ========== -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Informasi & Log Sistem</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="p-3 bg-blue-50 rounded-lg">
+                    <p class="text-sm text-gray-600">Total Data Fetch</p>
+                    <p id="fetch-count" class="text-2xl font-bold">0</p>
+                </div>
+                <div class="p-3 bg-green-50 rounded-lg">
+                    <p class="text-sm text-gray-600">API Success Rate</p>
+                    <p id="success-rate" class="text-2xl font-bold">100%</p>
+                </div>
+                <div class="p-3 bg-yellow-50 rounded-lg">
+                    <p class="text-sm text-gray-600">Uptime</p>
+                    <p id="uptime" class="text-2xl font-bold">00:00:00</p>
+                </div>
+                <div class="p-3 bg-purple-50 rounded-lg">
+                    <p class="text-sm text-gray-600">Response Time</p>
+                    <p id="response-time" class="text-2xl font-bold">&lt;1s</p>
+                </div>
+            </div>
+            
+            <!-- Recent Logs -->
+            <div class="mt-6">
+                <h4 class="font-bold text-gray-700 mb-3">Log Aktivitas Terakhir</h4>
+                <div class="space-y-2 max-h-40 overflow-y-auto" id="activity-logs">
+                    <div class="flex items-center p-3 bg-gray-50 rounded-lg">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
+                        <div>
+                            <p class="font-medium">Sistem monitoring real-time dimulai</p>
+                            <p class="text-xs text-gray-500">Just now</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- END CONTAINER -->
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="bg-gray-800 text-white py-6 mt-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-shield-alt text-2xl"></i>
+                        <span class="text-xl font-bold">SmartEmergency System</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-2">Real-time Disaster Monitoring & Response Platform</p>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-gray-400 text-sm">Data provided by BMKG & OpenWeather API</p>
+                    <p class="text-gray-400 text-sm mt-1" id="api-credit">© 2024 | Version 1.0.0 | Data Real-Time</p>
+                    <div class="flex justify-center md:justify-end space-x-4 mt-3">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-question-circle"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ========== KONFIGURASI ==========
+        const API_BASE = window.location.origin + '/api';
+        let currentCity = 'jakarta';
+        let lastUpdate = null;
+        let fetchCount = 0;
+        let successCount = 0;
+        let startTime = Date.now();
+        let isFetching = false;
+
+        // ========== ELEMENTS ==========
+        const elements = {
+            // Gempa
+            gempaMagnitude: document.getElementById('gempa-magnitude'),
+            gempaLokasi: document.getElementById('gempa-lokasi'),
+            gempaWaktu: document.getElementById('gempa-waktu'),
+            gempaKedalaman: document.getElementById('gempa-kedalaman'),
+            gempaPotensi: document.getElementById('gempa-potensi'),
+            gempaDirasakan: document.getElementById('gempa-dirasakan'),
+            updateGempa: document.getElementById('update-gempa'),
+            refreshGempa: document.getElementById('refresh-gempa'),
+            tsunamiAlert: document.getElementById('tsunami-alert'),
+            tsunamiMessage: document.getElementById('tsunami-message'),
+            normalPotensi: document.getElementById('normal-potensi'),
+            gempaSource: document.getElementById('gempa-source'),
+            
+            // Cuaca
+            temperature: document.getElementById('temperature'),
+            feelsLike: document.getElementById('feels-like'),
+            humidity: document.getElementById('humidity'),
+            windSpeed: document.getElementById('wind-speed'),
+            weatherDesc: document.getElementById('weather-desc'),
+            weatherIcon: document.getElementById('weather-icon'),
+            weatherCity: document.getElementById('weather-city'),
+            updateCuaca: document.getElementById('update-cuaca'),
+            citySearch: document.getElementById('city-search'),
+            searchResults: document.getElementById('search-results'),
+            pressure: document.getElementById('pressure'),
+            visibility: document.getElementById('visibility'),
+            weatherSource: document.getElementById('weather-source'),
+            
+            // Status
+            statusBmkg: document.getElementById('status-bmkg'),
+            statusWeather: document.getElementById('status-weather'),
+            statusBackend: document.getElementById('status-backend'),
+            currentTime: document.getElementById('current-time'),
+            lastFetchTime: document.getElementById('last-fetch-time'),
+            username: document.getElementById('username'),
+            userEmail: document.getElementById('user-email'),
+            dataSourceIndicator: document.getElementById('data-source-indicator'),
+            dataMode: document.getElementById('data-mode'),
+            
+            // Angin
+            windValue: document.getElementById('wind-value'),
+            windStatus: document.getElementById('wind-status'),
+            windBar: document.getElementById('wind-bar'),
+            windPercent: document.getElementById('wind-percent'),
+            windCity: document.getElementById('wind-city'),
+            windDirection: document.getElementById('wind-direction'),
+            windRecommendation: document.getElementById('wind-recommendation'),
+            windAlert: document.getElementById('wind-alert'),
+            windAlertTitle: document.getElementById('wind-alert-title'),
+            windAlertMessage: document.getElementById('wind-alert-message'),
+            
+            // Forecast
+            forecastContainer: document.getElementById('forecast-container'),
+            forecastUpdate: document.getElementById('forecast-update'),
+            forecastCity: document.getElementById('forecast-city'),
+            forecastSource: document.getElementById('forecast-source'),
+            
+            // System
+            fetchCount: document.getElementById('fetch-count'),
+            successRate: document.getElementById('success-rate'),
+            uptime: document.getElementById('uptime'),
+            responseTime: document.getElementById('response-time'),
+            activityLogs: document.getElementById('activity-logs'),
+            apiCredit: document.getElementById('api-credit'),
+            defaultCity: document.getElementById('default-city'),
+            dataInterval: document.getElementById('data-interval'),
+            
+            // Alert
+            alertNotification: document.getElementById('alert-notification'),
+            alertTitle: document.getElementById('alert-title'),
+            alertText: document.getElementById('alert-text'),
+            alertIcon: document.getElementById('alert-icon'),
+            closeAlert: document.getElementById('close-alert'),
+            
+            // User Menu
+            userMenuBtn: document.getElementById('user-menu-btn'),
+            userMenu: document.getElementById('user-menu'),
+            logoutBtn: document.getElementById('logout-btn'),
+            refreshAll: document.getElementById('refresh-all'),
+            mobileSearchBtn: document.getElementById('mobile-search-btn')
+        };
+
+        // ========== DAFTAR KOTA INDONESIA ==========
+        const indonesianCities = [
+            "jakarta", "surabaya", "bandung", "bogor", "medan", "makassar", "semarang", 
+            "palembang", "depok", "tangerang", "bekasi", "malang", "yogyakarta", 
+            "bandar lampung", "padang", "denpasar", "batam", "pekanbaru", "banjarmasin",
+            "samarinda", "pontianak", "manado", "mataram", "kupang", "jayapura",
+            "ambon", "ternate", "gorontalo", "palu", "kendari", "bengkulu",
+            "jambi", "cirebon", "sukabumi", "tasikmalaya", "madiun", "kediri",
+            "blitar", "probolinggo", "pasuruan", "mojokerto", "magelang",
+            "solo", "klaten", "purwokerto", "cilacap", "tegal", "pekalongan",
+            "salatiga", "lumajang", "tuban", "lamongan"
+        ];
+
+        // ========== FUNGSI UTAMA: LOAD SEMUA DATA REAL ==========
+        async function fetchAllData() {
+            if (isFetching) return;
+            
+            isFetching = true;
+            console.log('🔄 Fetching ALL REAL-TIME data...');
+            fetchCount++;
+            elements.fetchCount.textContent = fetchCount;
+            
+            const startFetch = Date.now();
+            
+            try {
+                // 1. FETCH GEMPA REAL dari BMKG
+                await fetchRealGempaData();
+                
+                // 2. FETCH CUACA REAL dari OpenWeather
+                await fetchRealWeatherData(currentCity);
+                
+                // 3. FETCH PRAKIRAAN CUACA REAL
+                await fetchRealForecastData(currentCity);
+                
+                // Update success rate
+                successCount++;
+                const rate = Math.round((successCount / fetchCount) * 100);
+                elements.successRate.textContent = rate + '%';
+                
+                // Update response time
+                const responseTime = Date.now() - startFetch;
+                elements.responseTime.textContent = responseTime < 1000 ? '<1s' : (responseTime/1000).toFixed(1) + 's';
+                
+                addLog('✅ Data real-time berhasil diupdate', 'success');
+                
+            } catch (error) {
+                console.error('❌ Error fetching real data:', error);
+                showAlert('Gagal mengambil data real-time. Periksa koneksi internet.', 'error');
+                addLog('❌ Gagal mengambil data: ' + error.message, 'error');
+            } finally {
+                isFetching = false;
+            }
+            
+            lastUpdate = new Date();
+            updateTimestamps();
+        }
+
+        // ========== FETCH DATA GEMPA REAL ==========
+        async function fetchRealGempaData() {
+            try {
+                console.log('📍 Fetching REAL earthquake data from BMKG...');
+                
+                // Gunakan timestamp untuk menghindari cache
+                const timestamp = Date.now();
+                
+                // Coba dari endpoint disaster/gempa dulu
+                let response = await fetch(`${API_BASE}/disaster/gempa?_t=${timestamp}`);
+                
+                if (!response.ok) {
+                    // Coba dari endpoint bmkg
+                    response = await fetch(`${API_BASE}/bmkg?_t=${timestamp}`);
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} - Server tidak merespon`);
+                }
+                
+                const data = await response.json();
+                console.log('📊 Real gempa data received:', data);
+                
+                if (data.success || data.status === 'success') {
+                    updateGempaDisplay(data.data || data);
+                    updateStatus('bmkg', 'success');
+                    
+                    // Cek tsunami alert
+                    checkTsunamiAlert(data.data || data);
+                    
+                    return true;
+                } else {
+                    updateStatus('bmkg', 'error');
+                    elements.gempaLokasi.textContent = "Data BMKG tidak tersedia";
+                    return false;
+                }
+            } catch (error) {
+                console.error("❌ Real gempa fetch error:", error);
+                updateStatus('bmkg', 'error');
+                
+                // Update UI dengan pesan error
+                elements.gempaMagnitude.textContent = "N/A";
+                elements.gempaLokasi.textContent = "Tidak dapat menghubungi server BMKG";
+                elements.gempaPotensi.textContent = "Koneksi gagal, coba refresh";
+                elements.gempaSource.textContent = "BMKG (Offline)";
+                
+                return false;
+            }
+        }
+
+        // ========== UPDATE DISPLAY GEMPA ==========
+        function updateGempaDisplay(data) {
+            console.log('📍 Updating earthquake display with REAL data');
+            
+            // Update data utama
+            elements.gempaMagnitude.textContent = data.magnitude || data.Magnitude || "-.-";
+            elements.gempaLokasi.textContent = data.location || data.wilayah || data.Wilayah || "Lokasi tidak tersedia";
+            elements.gempaWaktu.textContent = data.time || data.dateTime || `${data.tanggal || ''} ${data.jam || ''}`;
+            elements.gempaKedalaman.textContent = data.depth || data.kedalaman || data.Kedalaman || "-";
+            elements.gempaPotensi.textContent = data.potential || data.potensi || data.Potensi || "Tidak berpotensi tsunami";
+            elements.gempaDirasakan.textContent = data.felt || data.dirasakan || data.Dirasakan || "Tidak dirasakan";
+            elements.updateGempa.textContent = new Date().toLocaleTimeString('id-ID', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            // Update source
+            if (data.source) {
+                elements.gempaSource.textContent = data.source;
+            }
+            
+            // Highlight jika gempa besar
+            const magnitude = parseFloat(data.magnitude || data.Magnitude || 0);
+            if (magnitude >= 6.0) {
+                elements.gempaMagnitude.classList.add('text-red-600', 'animate-pulse', 'blink-warning');
+                showAlert(
+                    `🚨 GEMPA BESAR ${magnitude.toFixed(1)} SR!`,
+                    `Lokasi: ${data.location || data.Wilayah || 'Tidak diketahui'}. ` +
+                    `Kedalaman: ${data.depth || data.Kedalaman || 'Tidak diketahui'}. ` +
+                    `Waspada potensi gempa susulan!`,
+                    'warning'
+                );
+            } else if (magnitude >= 5.0) {
+                elements.gempaMagnitude.classList.add('text-orange-500', 'earthquake-alert');
+                showAlert(
+                    `⚠️ GEMPA ${magnitude.toFixed(1)} SR`,
+                    `Lokasi: ${data.location || data.Wilayah || 'Tidak diketahui'}. ` +
+                    `${data.potential || data.Potensi || 'Tidak berpotensi tsunami'}`,
+                    'warning'
+                );
+            } else {
+                elements.gempaMagnitude.classList.remove('text-red-600', 'animate-pulse', 'blink-warning', 'text-orange-500', 'earthquake-alert');
+            }
+        }
+
+        // ========== CEK ALERT TSUNAMI ==========
+        function checkTsunamiAlert(data) {
+            const potensi = (data.potential || data.potensi || '').toLowerCase();
+            const hasTsunami = potensi.includes('tsunami');
+            
+            if (hasTsunami) {
+                elements.tsunamiAlert.classList.remove('hidden');
+                elements.normalPotensi.classList.add('hidden');
+                elements.tsunamiMessage.textContent = data.potential || data.potensi;
+                
+                // Show tsunami alert
+                showAlert(
+                    '🌊 PERINGATAN TSUNAMI!',
+                    `${data.potential || data.potensi}. Lokasi: ${data.location || data.Wilayah || 'Tidak diketahui'}`,
+                    'warning'
+                );
+            } else {
+                elements.tsunamiAlert.classList.add('hidden');
+                elements.normalPotensi.classList.remove('hidden');
+            }
+        }
+
+        // ========== FETCH DATA CUACA REAL ==========
+        async function fetchRealWeatherData(city) {
+            try {
+                console.log(`☀️ Fetching REAL weather for ${city} from OpenWeather...`);
+                
+                const timestamp = Date.now();
+                
+                // Coba dari endpoint disaster/hujan
+                let response = await fetch(`${API_BASE}/disaster/hujan?city=${city}&_t=${timestamp}`);
+                
+                if (!response.ok) {
+                    // Coba dari endpoint disaster/weather
+                    response = await fetch(`${API_BASE}/disaster/weather?city=${city}&_t=${timestamp}`);
+                }
+                
+                if (!response.ok) {
+                    // Coba dari endpoint weather
+                    response = await fetch(`${API_BASE}/weather?city=${city}&_t=${timestamp}`);
+                }
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} - Gagal mengambil data cuaca`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateWeatherDisplay(data.data || data);
+                    updateWindDisplay(data.data || data);
+                    updateStatus('weather', 'success');
+                    return true;
+                } else {
+                    updateStatus('weather', 'error');
+                    return false;
+                }
+            } catch (error) {
+                console.error("❌ Real weather fetch error:", error);
+                updateStatus('weather', 'error');
+                
+                // Update UI dengan pesan error
+                elements.temperature.textContent = "--";
+                elements.weatherDesc.textContent = "Tidak dapat mengambil data cuaca";
+                elements.weatherCity.textContent = `${city} (Gagal)`;
+                elements.weatherSource.textContent = "OpenWeather (Offline)";
+                
+                return false;
+            }
+        }
+
+        // ========== UPDATE DISPLAY CUACA ==========
+        function updateWeatherDisplay(data) {
+            console.log('☀️ Updating weather display with REAL data');
+            
+            // Update data utama
+            elements.temperature.textContent = data.suhu || data.temperature || "-";
+            elements.feelsLike.textContent = (data.feels_like || data.terasa || "-") + "°C";
+            elements.humidity.textContent = data.kelembapan || data.humidity || "-";
+            elements.windSpeed.textContent = data.angin_kmh || data.wind_speed || "-";
+            elements.weatherDesc.textContent = data.kondisi || data.description || data.weather || "Data tidak tersedia";
+            elements.weatherCity.textContent = (data.kota || data.city || currentCity) + ", " + (data.negara || data.country || "Indonesia");
+            elements.pressure.textContent = (data.tekanan || data.pressure || "-") + " hPa";
+            elements.visibility.textContent = (data.visibility_km || data.visibility || "-") + " km";
+            
+            // Update icon
+            const iconCode = data.icon || data.icon_code || '01d';
+            if (elements.weatherIcon) {
+                elements.weatherIcon.src = `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+                elements.weatherIcon.alt = data.kondisi || 'Cuaca';
+            }
+            
+            // Update source
+            if (data.source) {
+                elements.weatherSource.textContent = data.source;
+            }
+            
+            // Update waktu
+            elements.updateCuaca.innerHTML = `<i class="fas fa-clock mr-1"></i> Update: ${new Date().toLocaleTimeString('id-ID', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            })}`;
+            
+            // Update wind city
+            if (elements.windCity) {
+                elements.windCity.textContent = data.kota || currentCity;
+            }
+            if (elements.forecastCity) {
+                elements.forecastCity.textContent = data.kota || currentCity;
+            }
+        }
+
+        // ========== UPDATE DISPLAY ANGIN ==========
+        function updateWindDisplay(data) {
+            const windSpeed = parseFloat(data.angin_kmh || data.wind_speed || 0);
+            
+            elements.windValue.textContent = windSpeed.toFixed(1);
+            elements.windCity.textContent = data.kota || currentCity;
+            
+            // Update status angin
+            let status = "NORMAL";
+            let statusClass = "bg-green-100 text-green-800";
+            let barColor = "bg-green-500";
+            let percentage = Math.min((windSpeed / 80) * 100, 100);
+            let recommendation = "Aman untuk aktivitas luar";
+            let showAlert = false;
+            let alertTitle = "";
+            let alertMessage = "";
+            
+            if (windSpeed > 60) {
+                status = "SANGAT KENCANG ⚠️";
+                statusClass = "bg-red-100 text-red-800 blink-warning";
+                barColor = "bg-red-500";
+                recommendation = "HINDARI aktivitas luar ruangan!";
+                showAlert = true;
+                alertTitle = "ANGIN SANGAT KENCANG!";
+                alertMessage = "Kecepatan angin melebihi 60 km/jam. Hindari aktivitas luar ruangan.";
+            } else if (windSpeed > 40) {
+                status = "KENCANG ⚠️";
+                statusClass = "bg-yellow-100 text-yellow-800";
+                barColor = "bg-yellow-500";
+                recommendation = "Hati-hati aktivitas luar ruangan";
+                showAlert = true;
+                alertTitle = "ANGIN KENCANG";
+                alertMessage = "Kecepatan angin melebihi 40 km/jam. Berhati-hatilah saat beraktivitas di luar.";
+            } else if (windSpeed > 20) {
+                status = "SEDANG";
+                statusClass = "bg-blue-100 text-blue-800";
+                barColor = "bg-blue-500";
+                recommendation = "Kondisi normal";
+            }
+            
+            elements.windStatus.textContent = status;
+            elements.windStatus.className = `px-4 py-2 rounded-full ${statusClass} text-sm font-medium`;
+            elements.windBar.className = `h-3 rounded-full transition-all duration-500 ${barColor}`;
+            elements.windBar.style.width = `${percentage}%`;
+            elements.windPercent.textContent = `${Math.round(percentage)}%`;
+            elements.windRecommendation.textContent = recommendation;
+            
+            // Update wind alert
+            if (showAlert) {
+                elements.windAlert.classList.remove('hidden');
+                elements.windAlertTitle.textContent = alertTitle;
+                elements.windAlertMessage.textContent = alertMessage;
+            } else {
+                elements.windAlert.classList.add('hidden');
+            }
+            
+            // Update arah angin
+            if (elements.windDirection) {
+                const windDeg = data.arah_derajat || data.arah_angin || data.wind_deg;
+                if (windDeg !== undefined) {
+                    const directions = ['U', 'UTL', 'TL', 'T', 'TM', 'M', 'BD', 'B', 'BDD', 'D', 'TDD', 'TL'];
+                    const index = Math.round((windDeg % 360) / 30) % 12;
+                    elements.windDirection.textContent = `${directions[index]} (${windDeg}°)`;
+                } else {
+                    elements.windDirection.textContent = data.arah_angin_text || "-";
+                }
+            }
+        }
+
+        // ========== FETCH PRAKIRAAN CUACA REAL ==========
+        async function fetchRealForecastData(city) {
+            try {
+                console.log(`🌤️ Fetching REAL forecast for ${city}...`);
+                
+                const timestamp = Date.now();
+                const response = await fetch(`${API_BASE}/disaster/prakiraancuaca?city=${city}&_t=${timestamp}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.forecasts) {
+                    updateForecastDisplay(data.data.forecasts);
+                    if (data.data.kota) {
+                        elements.forecastCity.textContent = data.data.kota;
+                    }
+                    if (data.source) {
+                        elements.forecastSource.textContent = data.source;
+                    }
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error("❌ Real forecast fetch error:", error);
+                return false;
+            }
+        }
+
+        // ========== UPDATE DISPLAY PRAKIRAAN ==========
+        function updateForecastDisplay(forecasts) {
+            if (!elements.forecastContainer) return;
+            
+            elements.forecastContainer.innerHTML = '';
+            
+            // Ambil 6 forecast pertama
+            const displayForecasts = forecasts.slice(0, 6);
+            
+            displayForecasts.forEach(item => {
+                const forecastEl = document.createElement('div');
+                forecastEl.className = 'flex-shrink-0 text-center p-3 bg-blue-50 rounded-lg min-w-[100px] hover:bg-blue-100 transition-colors';
+                
+                const iconCode = item.icon || '01d';
+                const iconUrl = item.icon_url || `https://openweathermap.org/img/wn/${iconCode}.png`;
+                
+                forecastEl.innerHTML = `
+                    <p class="text-sm font-medium text-gray-700">${item.jam || '--:--'}</p>
+                    <img src="${iconUrl}" alt="${item.kondisi}" class="w-10 h-10 mx-auto my-2">
+                    <p class="text-xl font-bold mt-1 text-gray-800">${item.suhu || item.temp || '--'}°</p>
+                    <p class="text-xs text-gray-500 mt-1">${(item.kondisi || '').split(' ')[0] || '---'}</p>
+                    <p class="text-xs text-gray-400 mt-1">${item.angin_kmh || item.angin || '0'} km/h</p>
+                `;
+                
+                elements.forecastContainer.appendChild(forecastEl);
+            });
+            
+            if (elements.forecastUpdate) {
+                elements.forecastUpdate.textContent = new Date().toLocaleTimeString('id-ID', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+            }
+        }
+
+        // ========== SEARCH FUNCTIONALITY ==========
+        function setupSearch() {
+            const searchInput = elements.citySearch;
+            const searchResults = elements.searchResults;
+            
+            if (!searchInput || !searchResults) return;
+            
+            searchInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase();
+                
+                if (query.length < 2) {
+                    searchResults.classList.add('hidden');
+                    return;
+                }
+                
+                const filtered = indonesianCities.filter(city => 
+                    city.toLowerCase().includes(query)
+                ).slice(0, 8);
+                
+                if (filtered.length > 0) {
+                    searchResults.innerHTML = filtered.map(city => `
+                        <div class="p-3 hover:bg-gray-100 cursor-pointer city-search-result border-b border-gray-100 last:border-b-0" data-city="${city}">
+                            <i class="fas fa-city mr-2 text-blue-500"></i>
+                            ${city.charAt(0).toUpperCase() + city.slice(1)}
+                        </div>
+                    `).join('');
+                    searchResults.classList.remove('hidden');
+                } else {
+                    searchResults.classList.add('hidden');
+                }
+            });
+            
+            // Click on search result
+            searchResults.addEventListener('click', function(e) {
+                if (e.target.classList.contains('city-search-result')) {
+                    const city = e.target.getAttribute('data-city');
+                    currentCity = city;
+                    searchInput.value = '';
+                    searchResults.classList.add('hidden');
+                    
+                    // Update weather data for new city
+                    fetchRealWeatherData(city);
+                    fetchRealForecastData(city);
+                    
+                    addLog(`📍 Ganti kota: ${city}`, 'info');
+                }
+            });
+            
+            // Close search when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+            
+            // Enter key in search
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && this.value.trim()) {
+                    currentCity = this.value.toLowerCase();
+                    searchResults.classList.add('hidden');
+                    
+                    // Update weather data for searched city
+                    fetchRealWeatherData(currentCity);
+                    fetchRealForecastData(currentCity);
+                    
+                    addLog(`🔍 Cari kota: ${currentCity}`, 'info');
+                }
+            });
+            
+            // Mobile search button
+            if (elements.mobileSearchBtn) {
+                elements.mobileSearchBtn.addEventListener('click', function() {
+                    searchInput.focus();
+                });
+            }
+        }
+
+        // ========== USER MENU FUNCTIONALITY ==========
+        function setupUserMenu() {
+            // Toggle dropdown
+            elements.userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                elements.userMenu.classList.toggle('hidden');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                elements.userMenu.classList.add('hidden');
+            });
+            
+            // Logout
+            elements.logoutBtn.addEventListener('click', function() {
+                if (confirm('Apakah Anda yakin ingin logout?')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                }
+            });
+            
+            // Load user data
+            try {
+                const userData = JSON.parse(localStorage.getItem('user') || '{"name": "Admin", "email": "admin@system.com"}');
+                elements.username.textContent = userData.name;
+                elements.userEmail.textContent = userData.email;
+            } catch (error) {
+                console.error("Error loading user data:", error);
+            }
+        }
+
+        // ========== STATUS UPDATES ==========
+        function updateStatus(type, status) {
+            let element, text, className;
+            
+            if (type === 'bmkg') {
+                element = elements.statusBmkg;
+                text = status === 'success' ? '✅ Online' : '❌ Offline';
+                className = status === 'success' ? 
+                    'px-3 py-1 rounded-full text-xs bg-green-100 text-green-800' : 
+                    'px-3 py-1 rounded-full text-xs bg-red-100 text-red-800';
+            } else {
+                element = elements.statusWeather;
+                text = status === 'success' ? '✅ Online' : '❌ Offline';
+                className = status === 'success' ? 
+                    'px-3 py-1 rounded-full text-xs bg-green-100 text-green-800' : 
+                    'px-3 py-1 rounded-full text-xs bg-red-100 text-red-800';
+            }
+            
+            if (element) {
+                element.innerHTML = text;
+                element.className = className;
+            }
+        }
+
+        // ========== TIMESTAMPS & UPTIME ==========
+        function updateTimestamps() {
+            const now = new Date();
+            
+            // Current time
+            elements.currentTime.textContent = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            // Last fetch
+            if (lastUpdate) {
+                const diff = Math.floor((now - lastUpdate) / 1000);
+                if (diff < 60) {
+                    elements.lastFetchTime.textContent = `Terakhir update: ${diff} detik yang lalu`;
+                } else {
+                    const minutes = Math.floor(diff / 60);
+                    elements.lastFetchTime.textContent = `Terakhir update: ${minutes} menit yang lalu`;
+                }
+            }
+            
+            // Update times
+            elements.updateGempa.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            elements.updateCuaca.textContent = `Update: ${now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+            
+            // Uptime
+            const uptimeMs = Date.now() - startTime;
+            const hours = Math.floor(uptimeMs / 3600000);
+            const minutes = Math.floor((uptimeMs % 3600000) / 60000);
+            const seconds = Math.floor((uptimeMs % 60000) / 1000);
+            elements.uptime.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Footer year
+            elements.apiCredit.textContent = `© ${now.getFullYear()} | Version 1.0.0 | Data Real-Time`;
+        }
+
+        // ========== ALERT SYSTEM ==========
+        function showAlert(title, message, type = 'info') {
+            if (!elements.alertNotification) return;
+            
+            elements.alertTitle.textContent = title;
+            elements.alertText.textContent = message;
+            
+            let bgColor, borderColor, textColor, iconClass;
+            
+            if (type === 'warning') {
+                bgColor = 'bg-yellow-100';
+                borderColor = 'border-yellow-400';
+                textColor = 'text-yellow-800';
+                iconClass = 'fas fa-exclamation-triangle mr-3 text-xl text-yellow-600';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-100';
+                borderColor = 'border-red-400';
+                textColor = 'text-red-800';
+                iconClass = 'fas fa-times-circle mr-3 text-xl text-red-600';
+            } else if (type === 'success') {
+                bgColor = 'bg-green-100';
+                borderColor = 'border-green-400';
+                textColor = 'text-green-800';
+                iconClass = 'fas fa-check-circle mr-3 text-xl text-green-600';
+            } else {
+                bgColor = 'bg-blue-100';
+                borderColor = 'border-blue-400';
+                textColor = 'text-blue-800';
+                iconClass = 'fas fa-info-circle mr-3 text-xl text-blue-600';
+            }
+            
+            elements.alertNotification.firstElementChild.className = `${bgColor} border ${borderColor} ${textColor} rounded-lg shadow-lg`;
+            elements.alertIcon.className = iconClass;
+            
+            elements.alertNotification.classList.remove('hidden');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                elements.alertNotification.classList.add('hidden');
+            }, 5000);
+        }
+
+        // ========== ACTIVITY LOG ==========
+        function addLog(message, type = 'info') {
+            if (!elements.activityLogs) return;
+            
+            const logItem = document.createElement('div');
+            logItem.className = 'flex items-center p-3 bg-gray-50 rounded-lg';
+            
+            let iconColor = 'text-blue-500';
+            
+            if (type === 'success') {
+                iconColor = 'text-green-500';
+            } else if (type === 'error') {
+                iconColor = 'text-red-500';
+            } else if (type === 'warning') {
+                iconColor = 'text-yellow-500';
+            }
+            
+            logItem.innerHTML = `
+                <div class="w-2 h-2 ${iconColor} rounded-full mr-3"></div>
+                <div class="flex-1">
+                    <p class="font-medium">${message}</p>
+                    <p class="text-xs text-gray-500">${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+                </div>
+            `;
+            
+            elements.activityLogs.prepend(logItem);
+            
+            // Keep only last 5 logs
+            const logs = elements.activityLogs.querySelectorAll('div');
+            if (logs.length > 5) {
+                logs[logs.length - 1].remove();
+            }
+        }
+
+        // ========== EVENT LISTENERS ==========
+        function setupEventListeners() {
+            // Refresh all button
+            if (elements.refreshAll) {
+                elements.refreshAll.addEventListener('click', fetchAllData);
+            }
+            
+            // Refresh gempa button
+            if (elements.refreshGempa) {
+                elements.refreshGempa.addEventListener('click', fetchRealGempaData);
+            }
+            
+            // Close alert
+            if (elements.closeAlert) {
+                elements.closeAlert.addEventListener('click', function() {
+                    elements.alertNotification.classList.add('hidden');
+                });
+            }
+            
+            // City buttons
+            document.querySelectorAll('.city-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentCity = this.getAttribute('data-city');
+                    if (elements.citySearch) {
+                        elements.citySearch.value = '';
+                    }
+                    
+                    // Update weather data for selected city
+                    fetchRealWeatherData(currentCity);
+                    fetchRealForecastData(currentCity);
+                    
+                    addLog(`📍 Pilih kota: ${currentCity}`, 'info');
+                });
+            });
+        }
+
+        // ========== AUTO REFRESH DATA REAL ==========
+        function startAutoRefresh() {
+            // Refresh data setiap 1 menit
+            setInterval(fetchAllData, 60000);
+            
+            // Initial fetch after 1 second
+            setTimeout(() => {
+                fetchAllData();
+                addLog('🚀 Sistem monitoring real-time dimulai', 'success');
+                addLog('📍 Mengambil data dari BMKG & OpenWeather API', 'info');
+                addLog(`🌏 Kota default: ${currentCity}`, 'info');
+            }, 1000);
+        }
+
+        // ========== INITIALIZE DASHBOARD ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Dashboard initialized - REAL-TIME monitoring system');
+            
+            // Setup all functionality
+            setupEventListeners();
+            setupSearch();
+            setupUserMenu();
+            
+            // Set default values
+            elements.defaultCity.textContent = currentCity;
+            elements.dataInterval.textContent = '60 detik';
+            elements.dataMode.textContent = 'Real-Time';
+            elements.dataSourceIndicator.textContent = 'Data Real-Time';
+            
+            // Start real-time monitoring
+            startAutoRefresh();
+            updateTimestamps();
+            
+            // Update time every second
+            setInterval(updateTimestamps, 1000);
+            
+            // Initial status
+            addLog('🔍 Mulai mengambil data real-time...', 'info');
+        });
+
+    </script>
+</body>
+</html>

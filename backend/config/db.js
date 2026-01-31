@@ -9,4 +9,13 @@ const db = mysql.createPool({
     connectionLimit: 10
 });
 
+db.getConnection()
+    .then(conn => {
+        console.log(" ✅  Database Connected!");
+        conn.release();
+    })
+    .catch(err => {
+        console.error(" ❌  Database Connection Failed:", err.message);
+    });
+
 module.exports = db

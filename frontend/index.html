@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Emergency Management System</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3c72',
+                        secondary: '#2a5298',
+                        accent: '#00c6ff',
+                        danger: '#ff4757',
+                        warning: '#ffa502',
+                        success: '#2ed573'
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'bounce-slow': 'bounce 3s infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+        
+        .gradient-accent {
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(45deg, #00c6ff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #00c6ff;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0099cc;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="gradient-bg fixed w-full z-50 border-b border-white/10">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white p-2 rounded-lg">
+                        <i class="fas fa-shield-alt text-2xl text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold">SEMS</h1>
+                        <p class="text-xs text-blue-200">Smart Emergency Management</p>
+                    </div>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="hover:text-accent transition">Beranda</a>
+                    <a href="#features" class="hover:text-accent transition">Fitur</a>
+                    <a href="#about" class="hover:text-accent transition">Tentang</a>
+                    <a href="#contact" class="hover:text-accent transition">Kontak</a>
+                </div>
+                
+                <!-- Auth Buttons -->
+                <div class="flex items-center space-x-4">
+                    <a href="login.html" class="px-4 py-2 glass-card rounded-lg hover:bg-white/10 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </a>
+                    <a href="register.html" class="px-4 py-2 gradient-accent rounded-lg font-medium hover:opacity-90 transition">
+                        <i class="fas fa-user-plus mr-2"></i>Daftar
+                    </a>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" class="md:hidden text-2xl">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="md:hidden mt-4 glass-card p-4 rounded-lg hidden">
+                <div class="space-y-4">
+                    <a href="#" class="block py-2 hover:text-accent">Beranda</a>
+                    <a href="#features" class="block py-2 hover:text-accent">Fitur</a>
+                    <a href="#about" class="block py-2 hover:text-accent">Tentang</a>
+                    <a href="#contact" class="block py-2 hover:text-accent">Kontak</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 relative overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
+        
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                
+                <!-- Left Column -->
+                <div class="space-y-6">
+                    <span class="inline-flex items-center px-4 py-2 bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/30">
+                        <i class="fas fa-shield-alt mr-2"></i> Sistem Keamanan Bencana
+                    </span>
+                    
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                        Monitoring Bencana
+                        <span class="text-gradient">Real-time</span>
+                        di Indonesia
+                    </h1>
+                    
+                    <p class="text-xl text-gray-300">
+                        Pantau gempa, tsunami, cuaca, dan informasi darurat lainnya dengan teknologi terkini. 
+                        Respons cepat untuk keselamatan bersama.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <a href="register.html" class="px-8 py-4 gradient-accent rounded-xl font-bold text-lg hover:shadow-2xl hover:shadow-blue-500/30 transition flex items-center">
+                            <i class="fas fa-play-circle mr-3"></i>
+                            Mulai Gratis
+                        </a>
+                        
+                        <a href="#features" class="px-8 py-4 glass-card rounded-xl font-bold text-lg hover:bg-white/10 transition flex items-center">
+                            <i class="fas fa-info-circle mr-3"></i>
+                            Pelajari Fitur
+                        </a>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-4 pt-8">
+                        <div class="text-center p-4 glass-card rounded-xl">
+                            <div class="text-2xl font-bold text-green-400">99.9%</div>
+                            <div class="text-sm text-gray-400">Akurasi</div>
+                        </div>
+                        <div class="text-center p-4 glass-card rounded-xl">
+                            <div class="text-2xl font-bold text-cyan-400">&lt; 1m</div>
+                            <div class="text-sm text-gray-400">Update Time</div>
+                        </div>
+                        <div class="text-center p-4 glass-card rounded-xl">
+                            <div class="text-2xl font-bold text-purple-400">24/7</div>
+                            <div class="text-sm text-gray-400">Monitoring</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Preview Card -->
+                <div class="relative">
+                    <div class="glass-card rounded-2xl p-6 hover-lift">
+                        <div class="text-center mb-6">
+                            <div class="inline-block p-4 rounded-full bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                                <i class="fas fa-satellite text-4xl text-cyan-400"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold mt-4">Live Dashboard Preview</h3>
+                            <p class="text-gray-400">Data real-time dari BMKG & OpenWeather</p>
+                        </div>
+                        
+                        <!-- Live Data -->
+                        <div class="space-y-4">
+                            <!-- Earthquake -->
+                            <div class="p-4 rounded-xl bg-gradient-to-r from-orange-500/20 to-red-500/20 border border-orange-500/30">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-mountain text-orange-400 text-2xl mr-3"></i>
+                                        <div>
+                                            <h4 class="font-bold">Gempa Terkini</h4>
+                                            <p class="text-sm text-gray-400">Magnitude: <span class="font-bold">4.6 SR</span></p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm">Bima, NTB</p>
+                                        <p class="text-xs text-gray-500">08:45 WIB</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Weather -->
+                            <div class="p-4 rounded-xl bg-gradient-to-r from-blue-500/20 to-cyan-500/20 border border-blue-500/30">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-cloud-sun text-cyan-400 text-2xl mr-3"></i>
+                                        <div>
+                                            <h4 class="font-bold">Cuaca Jakarta</h4>
+                                            <p class="text-sm text-gray-400">28°C • Berawan</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-sm">Kelembapan: 75%</p>
+                                        <p class="text-xs text-gray-500">Angin: 12 km/h</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Alerts -->
+                            <div class="p-4 rounded-xl bg-gradient-to-r from-red-500/20 to-pink-500/20 border border-red-500/30">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-exclamation-triangle text-red-400 text-2xl mr-3 animate-pulse"></i>
+                                        <div>
+                                            <h4 class="font-bold">3 Alert Aktif</h4>
+                                            <p class="text-sm text-gray-400">Perlu perhatian</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-red-500/30 rounded-lg text-sm">
+                                        Lihat
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <a href="login.html" class="text-cyan-400 hover:text-cyan-300 text-sm font-medium">
+                                <i class="fas fa-arrow-right mr-2"></i>
+                                Login untuk akses lengkap
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-4">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">Fitur Unggulan</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Sistem kami dilengkapi dengan teknologi terkini untuk monitoring bencana yang komprehensif
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-2xl hover-lift">
+                    <div class="inline-block p-4 rounded-xl bg-gradient-to-br from-orange-500/20 to-red-500/20 mb-6">
+                        <i class="fas fa-mountain text-3xl text-orange-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Monitoring Gempa</h3>
+                    <p class="text-gray-400 mb-6">
+                        Data real-time dari BMKG dengan update setiap menit. Deteksi dini getaran dan analisis dampak.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Magnitude & lokasi akurat</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Peringatan dini tsunami</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>History gempa 30 hari</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-2xl hover-lift">
+                    <div class="inline-block p-4 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 mb-6">
+                        <i class="fas fa-cloud-sun-rain text-3xl text-cyan-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Prakiraan Cuaca</h3>
+                    <p class="text-gray-400 mb-6">
+                        Data cuaca akurat dengan prediksi 5 hari. Monitoring hujan, angin, dan kondisi ekstrim.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Forecast 5 hari</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Intensitas hujan real-time</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Peringatan cuaca ekstrim</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-2xl hover-lift">
+                    <div class="inline-block p-4 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 mb-6">
+                        <i class="fas fa-user-shield text-3xl text-green-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4">Laporan Darurat</h3>
+                    <p class="text-gray-400 mb-6">
+                        Sistem pelaporan terintegrasi dengan respon cepat dari tim penolong terdekat.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>GPS location tracking</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Upload foto/video bukti</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-400 mr-3"></i>
+                            <span>Live chat dengan responder</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-20 px-4 gradient-bg">
+        <div class="container mx-auto text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6">Siap Melindungi Komunitas Anda?</h2>
+            <p class="text-xl text-blue-200 mb-10 max-w-3xl mx-auto">
+                Bergabung dengan ribuan pengguna yang sudah menggunakan sistem kami untuk monitoring bencana
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-6">
+                <a href="register.html" class="px-10 py-4 bg-white text-blue-600 rounded-xl font-bold text-lg hover:bg-gray-100 transition shadow-2xl flex items-center">
+                    <i class="fas fa-user-plus mr-3"></i>
+                    Daftar Sekarang - Gratis!
+                </a>
+                
+                <a href="login.html" class="px-10 py-4 glass-card rounded-xl font-bold text-lg hover:bg-white/10 transition flex items-center">
+                    <i class="fas fa-sign-in-alt mr-3"></i>
+                    Login ke Akun
+                </a>
+            </div>
+            
+            <p class="text-gray-300 mt-6">Tidak memerlukan kartu kredit • Support 24/7</p>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 py-12 px-4">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Logo -->
+                <div>
+                    <div class="flex items-center mb-6">
+                        <div class="bg-white p-2 rounded-lg mr-3">
+                            <i class="fas fa-shield-alt text-xl text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold">SEMS</h3>
+                            <p class="text-sm text-gray-400">Smart Emergency Management</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Sistem monitoring bencana real-time untuk keselamatan masyarakat Indonesia.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Tautan Cepat</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Beranda</a></li>
+                        <li><a href="#features" class="text-gray-400 hover:text-white">Fitur</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Tentang Kami</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Blog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Kontak</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Legal</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Kebijakan Privasi</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Cookie Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Disclaimer</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6">Kontak</h4>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <i class="fas fa-map-marker-alt text-cyan-400 mr-3"></i>
+                            <span class="text-gray-400">Jakarta, Indonesia</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-phone text-cyan-400 mr-3"></i>
+                            <span class="text-gray-400">+62 812 3456 7890</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fas fa-envelope text-cyan-400 mr-3"></i>
+                            <span class="text-gray-400">support@sems.id</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Copyright -->
+            <div class="border-t border-gray-700 pt-8 text-center">
+                <p class="text-gray-400">
+                    © 2024 Smart Emergency Management System. All rights reserved.
+                </p>
+                <p class="text-sm text-gray-500 mt-2">
+                    ⚠️ Dalam keadaan darurat sesungguhnya, segera hubungi 112 atau instansi terkait.
+                </p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- JavaScript -->
+    <script>
+        function updatePreviewData() {
+        // Update time
+        const timeElement = document.getElementById('currentTime');
+        if (timeElement) {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: 'Asia/Jakarta'
+        };
+        timeElement.textContent = now.toLocaleDateString('id-ID', options);
+    }
+}
+        // Mobile Menu Toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const menu = document.getElementById('mobileMenu');
+            const icon = this.querySelector('i');
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                menu.classList.add('hidden');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu if open
+                    const menu = document.getElementById('mobileMenu');
+                    if (!menu.classList.contains('hidden')) {
+                        menu.classList.add('hidden');
+                        document.getElementById('mobileMenuBtn').querySelector('i').classList.remove('fa-times');
+                        document.getElementById('mobileMenuBtn').querySelector('i').classList.add('fa-bars');
+                    }
+                }
+            });
+        });
+        
+        // Add scroll effect to navbar
+        window.addEventListener('scroll', function() {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-lg', 'bg-opacity-95');
+            } else {
+                nav.classList.remove('shadow-lg', 'bg-opacity-95');
+            }
+        });
+        
+        // Live time update
+        function updateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: 'Asia/Jakarta'
+            };
+            
+            const timeString = now.toLocaleDateString('id-ID', options);
+            
+            // If there's an element with id 'currentTime', update it
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+        
+        // Update time every second
+        setInterval(updateTime, 1000);
+        updateTime(); // Initial call
+        
+        // Auto redirect to login after 60 seconds of inactivity
+        let idleTimer;
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                if (window.location.pathname.includes('index.html') || 
+                    window.location.pathname === '/') {
+                    window.location.href = 'login.html';
+                }
+            }, 60000); // 60 seconds
+        }
+        
+        // Reset timer on user activity
+        document.addEventListener('mousemove', resetIdleTimer);
+        document.addEventListener('keypress', resetIdleTimer);
+        document.addEventListener('click', resetIdleTimer);
+        
+        // Update waktu setiap detik
+        setInterval(updatePreviewData, 1000);
+        updatePreviewData(); // Initial call
+
+        resetIdleTimer(); // Start the timer
+    </script>
+</body>
+</html>

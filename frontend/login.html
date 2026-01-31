@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Emergency System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-gray-100 min-h-screen flex items-center justify-center">
+    
+    <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="inline-block p-4 bg-blue-100 rounded-full mb-4">
+                <i class="fas fa-shield-alt text-3xl text-blue-600"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">Smart Emergency System</h1>
+            <p class="text-gray-600 mt-2">Masuk ke dashboard Anda</p>
+        </div>
+        
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-6">
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Email</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-envelope text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email"
+                        required
+                        placeholder="email@contoh.com"
+                        class="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password"
+                        required
+                        placeholder="••••••••"
+                        class="w-full pl-10 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <button 
+                type="submit" 
+                id="login-btn"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center"
+            >
+                <i class="fas fa-sign-in-alt mr-2"></i>
+                <span>Masuk ke Dashboard</span>
+                <span id="loading-spinner" class="hidden ml-2">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </span>
+            </button>
+            
+            <!-- Error Message -->
+            <div id="error-message" class="hidden p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg text-sm">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <span id="error-text"></span>
+            </div>
+            
+            <!-- Register Link -->
+            <div class="text-center pt-4 border-t">
+                <p class="text-gray-600">
+                    Belum punya akun?
+                    <a href="register.html" class="text-blue-600 hover:text-blue-800 font-medium ml-1">
+                        Daftar di sini
+                    </a>
+                </p>
+            </div>
+        </form>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Handle login form submission
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('login-btn');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            
+            console.log('🔐 Login attempt for:', email);
+            
+            // Reset error
+            errorDiv.classList.add('hidden');
+            
+            // Show loading
+            loginBtn.disabled = true;
+            loadingSpinner.classList.remove('hidden');
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+            
+            try {
+                console.log('📤 Sending login request to /api/auth/login');
+                
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                console.log('📥 Login response status:', response.status);
+                const data = await response.json();
+                console.log('📥 Login response data:', data);
+                
+                if (data.success) {
+                    console.log('✅ Login successful:', data.data);
+                    
+                    // Simpan token dan user data ke localStorage
+                    localStorage.setItem('token', data.data.token);
+                    localStorage.setItem('user', JSON.stringify({
+                        id: data.data.id,
+                        name: data.data.name,
+                        email: data.data.email,
+                        role: data.data.role
+                    }));
+                    
+                    // Redirect berdasarkan role
+                    let redirectUrl = '/dashboard';
+                    if (data.data.redirectTo) {
+                        redirectUrl = data.data.redirectTo;
+                    } else if (data.data.role === 'ADMIN') {
+                        redirectUrl = '/admin-dashboard';
+                    } else if (data.data.role === 'USER') {
+                        redirectUrl = '/user-dashboard';
+                    }
+                    
+                    console.log('🔄 Redirecting to:', redirectUrl);
+                    window.location.href = redirectUrl;
+                    
+                } else {
+                    console.log('❌ Login failed:', data.message);
+                    // Show error
+                    errorText.textContent = data.message || 'Email atau password salah';
+                    errorDiv.classList.remove('hidden');
+                    
+                    // Reset button
+                    loginBtn.disabled = false;
+                    loadingSpinner.classList.add('hidden');
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i><span>Masuk ke Dashboard</span>';
+                }
+                
+            } catch (error) {
+                console.error('❌ Network error:', error);
+                
+                // Show error
+                errorText.textContent = 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
+                errorDiv.classList.remove('hidden');
+                
+                // Reset button
+                loginBtn.disabled = false;
+                loadingSpinner.classList.add('hidden');
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i><span>Masuk ke Dashboard</span>';
+            }
+        });
+        
+        // Auto-fill for testing (bisa di-disable)
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Login page loaded');
+            console.log('🌐 Current URL:', window.location.href);
+            console.log('🔗 API URL:', window.location.origin + '/api/auth/login');
+            
+            // Untuk testing cepat, uncomment baris dibawah:
+            // document.getElementById('email').value = 'adminsukses738@gmail.com';
+            // document.getElementById('password').value = 'adminsuksesjaya24';
+        });
+    </script>
+</body>
+</html>

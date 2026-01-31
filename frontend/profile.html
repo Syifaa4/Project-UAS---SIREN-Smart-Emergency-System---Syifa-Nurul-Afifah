@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil - Smart Emergency System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .avatar-option:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s;
+        }
+        .avatar-selected {
+            border: 3px solid #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    
+    <!-- Navbar -->
+    <nav class="bg-blue-700 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-shield-alt text-2xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">Smart Emergency System</h1>
+                        <p class="text-xs opacity-80">Profile Management</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard" class="bg-blue-600 hover:bg-blue-800 px-4 py-2 rounded-lg flex items-center transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i> Kembali
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Profile Saya</h1>
+                <p class="text-gray-600 mt-2">Kelola informasi dan preferensi akun Anda</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left Column: Avatar & Basic Info -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-user-circle text-blue-500 mr-2"></i> Foto Profil
+                        </h2>
+                        
+                        <!-- Current Avatar -->
+                        <div class="text-center mb-6">
+                            <div id="current-avatar" class="w-32 h-32 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center text-5xl">
+                                <i class="fas fa-user text-blue-500"></i>
+                            </div>
+                            <p class="text-gray-600 text-sm">Pilih avatar di bawah</p>
+                        </div>
+                        
+                        <!-- Avatar Options -->
+                        <div class="mb-6">
+                            <h3 class="font-medium text-gray-700 mb-3">Pilih Avatar</h3>
+                            <div class="grid grid-cols-4 gap-3">
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user" data-color="blue">
+                                    <i class="fas fa-user text-blue-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-tie" data-color="green">
+                                    <i class="fas fa-user-tie text-green-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-shield" data-color="red">
+                                    <i class="fas fa-user-shield text-red-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-ninja" data-color="purple">
+                                    <i class="fas fa-user-ninja text-purple-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-graduate" data-color="yellow">
+                                    <i class="fas fa-user-graduate text-yellow-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-md" data-color="pink">
+                                    <i class="fas fa-user-md text-pink-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-astronaut" data-color="indigo">
+                                    <i class="fas fa-user-astronaut text-indigo-500 text-2xl"></i>
+                                </div>
+                                <div class="avatar-option cursor-pointer p-3 bg-gray-100 rounded-lg text-center" data-icon="fa-user-injured" data-color="teal">
+                                    <i class="fas fa-user-injured text-teal-500 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                <span class="text-gray-600">Bergabung sejak</span>
+                                <span id="join-date" class="font-medium">2024-01-01</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                                <span class="text-gray-600">Total Laporan</span>
+                                <span id="total-reports" class="font-medium">0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                                <span class="text-gray-600">Status Akun</span>
+                                <span id="account-status" class="font-medium text-green-600">Aktif</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Profile Info -->
+                <div class="lg:col-span-2">
+                    <!-- Personal Info -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-info-circle text-blue-500 mr-2"></i> Informasi Pribadi
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm mb-2">Nama Lengkap</label>
+                                <input type="text" id="fullname" 
+                                       class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="Masukkan nama lengkap">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 text-sm mb-2">Email</label>
+                                <input type="email" id="email" 
+                                       class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="email@contoh.com">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 text-sm mb-2">Nomor Telepon</label>
+                                <input type="tel" id="phone" 
+                                       class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="0812-3456-7890">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 text-sm mb-2">Alamat</label>
+                                <textarea id="address" rows="3" 
+                                          class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                          placeholder="Alamat lengkap"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Security Settings -->
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-shield-alt text-red-500 mr-2"></i> Keamanan Akun
+                        </h2>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm mb-2">Password Baru</label>
+                                <input type="password" id="new-password" 
+                                       class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="Minimal 8 karakter">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 text-sm mb-2">Konfirmasi Password</label>
+                                <input type="password" id="confirm-password" 
+                                       class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                       placeholder="Ulangi password baru">
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <input type="checkbox" id="two-factor" class="mr-3">
+                                <label for="two-factor" class="text-gray-700">
+                                    Aktifkan Two-Factor Authentication (2FA)
+                                    <p class="text-sm text-gray-500">Tambahkan lapisan keamanan ekstra untuk akun Anda</p>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-bell text-yellow-500 mr-2"></i> Notifikasi
+                        </h2>
+                        
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">Notifikasi Gempa</p>
+                                    <p class="text-sm text-gray-500">Dapatkan alert untuk gempa ≥5.0 SR</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="quake-alerts" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">Notifikasi Cuaca Ekstrem</p>
+                                    <p class="text-sm text-gray-500">Alert untuk hujan lebat & angin kencang</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="weather-alerts" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">Notifikasi Email</p>
+                                    <p class="text-sm text-gray-500">Kirim notifikasi ke email</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="email-notifications" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="mt-6 flex justify-end space-x-4">
+                        <button id="cancel-btn" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            Batal
+                        </button>
+                        <button id="save-btn" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                            <i class="fas fa-save mr-2"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 mt-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-gray-400">© 2024 Smart Emergency System | Profile Management</p>
+        </div>
+    </footer>
+
+    <script>
+        // Load user data
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Profile page loaded');
+            
+            // Load user data from localStorage
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            // Populate form
+            if (userData.name) {
+                document.getElementById('fullname').value = userData.name;
+            }
+            if (userData.email) {
+                document.getElementById('email').value = userData.email;
+            }
+            
+            // Set default values
+            document.getElementById('phone').value = userData.phone || '';
+            document.getElementById('address').value = userData.address || '';
+            document.getElementById('join-date').textContent = userData.join_date || '2024-01-01';
+            document.getElementById('total-reports').textContent = userData.total_reports || '0';
+            document.getElementById('account-status').textContent = userData.status || 'Aktif';
+            
+            // Avatar selection
+            let selectedAvatar = localStorage.getItem('user_avatar') || 'fa-user';
+            let selectedColor = localStorage.getItem('user_avatar_color') || 'blue';
+            
+            updateAvatarDisplay(selectedAvatar, selectedColor);
+            
+            // Avatar click handler
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const icon = this.getAttribute('data-icon');
+                    const color = this.getAttribute('data-color');
+                    
+                    // Remove selection from all
+                    document.querySelectorAll('.avatar-option').forEach(el => {
+                        el.classList.remove('avatar-selected');
+                    });
+                    
+                    // Add selection to clicked
+                    this.classList.add('avatar-selected');
+                    
+                    // Update avatar
+                    updateAvatarDisplay(icon, color);
+                    
+                    // Save to localStorage
+                    localStorage.setItem('user_avatar', icon);
+                    localStorage.setItem('user_avatar_color', color);
+                });
+            });
+            
+            // Select current avatar
+            document.querySelector(`[data-icon="${selectedAvatar}"][data-color="${selectedColor}"]`)?.classList.add('avatar-selected');
+            
+            // Save button
+            document.getElementById('save-btn').addEventListener('click', function() {
+                saveProfile();
+            });
+            
+            // Cancel button
+            document.getElementById('cancel-btn').addEventListener('click', function() {
+                window.location.href = '/dashboard';
+            });
+        });
+        
+        function updateAvatarDisplay(icon, color) {
+            const avatarDiv = document.getElementById('current-avatar');
+            avatarDiv.innerHTML = `<i class="fas ${icon} text-${color}-500 text-5xl"></i>`;
+            avatarDiv.className = `w-32 h-32 mx-auto mb-4 rounded-full bg-${color}-100 flex items-center justify-center text-5xl`;
+        }
+        
+        function saveProfile() {
+            const profileData = {
+                name: document.getElementById('fullname').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                avatar: localStorage.getItem('user_avatar') || 'fa-user',
+                avatar_color: localStorage.getItem('user_avatar_color') || 'blue',
+                notifications: {
+                    quake_alerts: document.getElementById('quake-alerts').checked,
+                    weather_alerts: document.getElementById('weather-alerts').checked,
+                    email_notifications: document.getElementById('email-notifications').checked
+                }
+            };
+            
+            // Update localStorage
+            const userData = JSON.parse(localStorage.getItem('user') || '{}');
+            const updatedUser = { ...userData, ...profileData };
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+            
+            // Show success message
+            alert('✅ Profile berhasil disimpan!');
+            window.location.href = '/dashboard';
+        }
+    </script>
+    <script>
+        // Handle back button
+        document.addEventListener('DOMContentLoaded', function() {
+            const backBtn = document.querySelector('a[href="/dashboard"]');
+            if (backBtn) {
+                backBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    window.location.href = 'dashboard.html';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

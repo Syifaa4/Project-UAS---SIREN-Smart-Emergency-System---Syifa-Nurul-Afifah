@@ -1,31 +1,24 @@
-const express = require("express");
-const userController = require("../controllers/user.controller");
-const authMiddleware = require("../middlewares/auth");
-const roleMiddleware = require("../middlewares/role");
-
+const express = require('express');
 const router = express.Router();
 
-// ADMIN - lihat semua user
-router.get(
-  "/",
-  authMiddleware,
-  roleMiddleware(["ADMIN"]),
-  userController.getAllUsers
-);
+// GET all users
+router.get('/', (req, res) => {
+    res.json({ message: 'Get all users' });
+});
 
-// ADMIN - aktif / nonaktif user
-router.patch(
-  "/:id/status",
-  authMiddleware,
-  roleMiddleware(["ADMIN"]),
-  userController.updateUserStatus
-);
+// GET user by ID
+router.get('/:id', (req, res) => {
+    res.json({ message: `Get user ${req.params.id}` });
+});
 
-router.patch(
-  "/:id/role",
-  authMiddleware,
-  roleMiddleware(["ADMIN"]),
-  userController.updateUserRole
-);
+// UPDATE user
+router.put('/:id', (req, res) => {
+    res.json({ message: `Update user ${req.params.id}` });
+});
+
+// DELETE user
+router.delete('/:id', (req, res) => {
+    res.json({ message: `Delete user ${req.params.id}` });
+});
 
 module.exports = router;
